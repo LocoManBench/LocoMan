@@ -1,0 +1,16 @@
+# WBWAM inference server, Python 3.10
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1+cu128
+numpy==1.26.4
+transformers==4.49.0
+omegaconf==2.3.0
+einops==0.8.1
+safetensors==0.5.3
+rich==14.2.0
+imageio==2.37.0
+Pillow
+ftfy==6.3.1
+sentencepiece
+PyYAML
+msgpack
+websockets==15.0.1

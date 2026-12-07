@@ -1,0 +1,38 @@
+# SONIC MuJoCo post-training
+
+[中文及完整操作示例](SONIC_MUJOCO_zh.md)
+
+This workspace adaptation uses the official WB-WAM architecture, pretrained experts, and video/action
+flow-matching losses. It reads `data/sonic_six_mujoco_left` directly as
+LeRobot v2.1, without modifying the dataset. It is a new SONIC action interface, not the official
+HumanoidArena reference-action recipe.
+
+- Observation: current left RGB frame, letterboxed to 224×224; current 46-channel state ordered as
+  left leg, right leg, waist, left arm, right arm, left hand, right hand, projected gravity.
+- Action: 64 SONIC motion-token channels, left close, right close. Hand labels remain binary (0=open).
+  Actions retain native 50 Hz row alignment. State/token normalization uses the dataset q01/q99 with
+  clipping and constant-channel handling; hands are not quantile-normalized.
+- Default horizon: 40 actions; 9 video frames at row offsets 0,5,...,40. All training windows contain
+  complete future supervision. The six-category release has 4,549 episodes and 2,392,151 eligible windows.
+  All eligible data is used for training; no held-out evaluation is claimed. For the official longer
+  temporal setting use `NUM_VIDEO_FRAMES=33 VIDEO_STRIDE=4` (128 actions).
+- Initialization: official pretrain step 037617. All backbone tensors must match exactly. Only the
+  action input/output projections and proprio projection (six tensors) are newly initialized because
+  the old 96-channel interface has different semantics. A report is saved as `initialization.json`.
+- Training: both experts, BF16, ZeRO-2, real per-layer gradient checkpointing, frozen VAE and cached T5.
+  The joint MoT path is patched to implement checkpointing; the trainer enters the distributed forward
+  wrapper. VAE encoding is eager. LR 1e-4, weight decay .01, cosine with 5% warmup, 15,000 steps.
+
+From the LocoMan root, install the training environments and validate the data and assets.
+
+```bash
+bash train/setup_env.sh
+train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/download_sonic_assets.py --output models/wbwam
+bash train/launcher_wbwam_mujoco.sh --check-data
+bash train/launcher_wbwam_mujoco.sh --check-assets
+bash train/launcher_wbwam_mujoco.sh
+```
+
+The launcher uses all visible GPUs and allocated nodes. The default microbatch is 1 per GPU with 64 accumulation steps. Text embeddings are shared with evaluation at `eval/sync_eval_mujoco_wbwam/text_embeddings/`. Run `--prepare-text` for additional task prompts.
+
+Global rank zero records the cloud run with the user's SwanLab account. Each run writes metrics to its output directory. Set `SWANLAB_MODE=offline` for local-only tracking. To restore the model, optimizer, scheduler and sampler state, pass `--resume /path/to/checkpoints/state/step_XXXXXX` with the original world size and shared paths. [Distributed training and setup](../../../../README.md#训练)

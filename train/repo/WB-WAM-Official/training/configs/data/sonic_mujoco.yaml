@@ -1,0 +1,12 @@
+_target_: wbwam.datasets.sonic_mujoco.SonicMujocoDataset
+root: ${oc.env:WBWAM_SONIC_DATASET}
+text_embedding_cache_dir: ${oc.env:WBWAM_TEXT_CACHE_ROOT}/sonic_mujoco
+pretrained_norm_stats: null
+# 50 Hz actions: 40 steps (0.8 s). Video endpoints are rows 0,5,...,40.
+# Wan temporal VAE requires 4k+1 frames; this preserves the existing action horizon.
+num_frames: 9
+action_video_freq_ratio: 5
+video_size: [224, 224]
+context_len: 192
+use_text_embed_cache: true
+val_set_proportion: 0.0

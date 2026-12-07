@@ -1,0 +1,11 @@
+_target_: wbwam.datasets.scalebfm_mode4.ScaleBFMMode4Dataset
+root: ${oc.env:WBWAM_SONIC_DATASET}
+text_embedding_cache_dir: ${oc.env:WBWAM_TEXT_CACHE_ROOT}/scalebfm_mode4_mujoco
+pretrained_norm_stats: null
+# H40 at 50 Hz; future video supervision at offsets 0,5,...,40.
+num_frames: 9
+action_video_freq_ratio: 5
+video_size: [224, 224]
+context_len: 192
+use_text_embed_cache: true
+val_set_proportion: 0.0

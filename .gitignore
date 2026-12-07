@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv*
+/.tools/
+/train/.swanlab-gr00t/
+.swanlab/
+swanlog/
+.netrc
+swanlab.key
+credentials/
+.env
+.env.*
+!.env.example
+# Release assets are distributed through Google Drive.
+/data/
+/mujoco/
+/sonic/
+/models/
+/results/
+/eval/sync_eval_mujoco_*/results/
+/eval/sync_eval_mujoco_*/logs/
+MUJOCO_LOG.TXT

@@ -1,0 +1,13 @@
+# Evaluation client, Python 3.11 or 3.12
+mujoco==3.2.0
+numpy==1.26.4
+onnxruntime==1.18.1
+scipy==1.15.3
+PyYAML==6.0.3
+PyOpenGL==3.1.7
+pyzmq==27.0.1
+msgpack==1.1.0
+msgpack-numpy==0.4.8
+websockets==15.0.1
+opencv-python-headless==4.11.0.86
+pytest==9.2.0

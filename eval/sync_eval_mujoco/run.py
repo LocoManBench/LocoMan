@@ -1,0 +1,105 @@
+"""Run and record one synchronous MuJoCo/SONIC episode."""
+import json
+import math
+import time
+import traceback
+
+import mujoco
+
+from .loop import run_loop
+from .physics import Physics, integer_steps
+from .recording import Trajectory, write_json
+from .render import Camera, replay
+
+
+def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera_setup=None):
+    output.mkdir()
+    (output / "chunks").mkdir()
+    result = dict(scene=str(scene), status="error", reason="startup_error", valid_trial=False,
+                  smoke_test=args.smoke_test, exec_steps=args.exec_steps, timeout_seconds=args.timeout,
+                  videos=[], mujoco_version=mujoco.__version__)
+    physics = trajectory = camera = None
+    started = time.monotonic()
+    events = (output / "chunks.jsonl").open("w")
+    interrupted = False
+    try:
+        sonic.reset()
+        physics = Physics(scene, sonic.parameters, control_dt=args.control_dt, physics_dt=args.physics_dt,
+                          hand_update_dt=args.hand_update_dt, hand_delta=args.hand_delta,
+                          hand_kp=args.hand_kp, hand_kd=args.hand_kd, max_close_ratio=args.max_close_ratio,
+                          initial_pose=args.initial_pose)
+        warmup_steps = integer_steps(args.settle_seconds, args.control_dt, "settle-seconds")
+        timeout_steps = integer_steps(args.timeout, args.control_dt, "timeout")
+        fall_steps = max(1, math.ceil(args.fall_hold/args.control_dt))
+        result.update(control_dt=physics.control_dt, physics_dt=physics.dt,
+                      physics_substeps=physics.substeps, warmup_steps=warmup_steps)
+        if camera_setup is not None:
+            result["camera"] = camera_setup(physics.model, physics.data, scene)
+        # The MJB records the actual camera used by this trial.
+        trajectory = Trajectory(physics, output, warmup_steps)
+        checker_options = dict(hold_seconds=args.success_hold, max_speed=args.max_object_speed)
+        if args.position_tolerance is not None:
+            checker_options["position_tolerance"] = args.position_tolerance
+        checker = checker_type(physics.model, **checker_options)
+        camera = Camera(physics.model, args.camera_name, args.image_width, args.image_height)
+        for index in range(warmup_steps):
+            state = physics.state()
+            target, raw, obs = sonic.action(sonic.initial_token, state["body_q"], state["body_dq"],
+                                            state["angular_velocity"], state["gravity"])
+            physics.step(target, [0, 0])
+            trajectory.append(sonic.initial_token, [0, 0], raw, obs, -1, index)
+            if physics.fallen(args.fall_height):
+                raise RuntimeError("Robot fell during standing warmup; no valid trial started")
+        print(f"  Ready: SONIC {1/physics.control_dt:g} Hz, physics {physics.dt:g}s, "
+              f"{physics.substeps} physics steps/control step; VLA every {args.exec_steps} control steps", flush=True)
+
+        def on_chunk(event):
+            events.write(json.dumps(event, allow_nan=False) + "\n")
+            events.flush()
+
+        result.update(run_loop(physics, sonic, policy, builder, camera, checker, trajectory,
+                               execute_steps=args.exec_steps, timeout_steps=timeout_steps,
+                               fall_height=args.fall_height, fall_hold_steps=fall_steps, on_chunk=on_chunk,
+                               record_chunks=getattr(args, "record_chunks", True),
+                               log_every=getattr(args, "log_every", 1),
+                               continue_after_success=getattr(args, "continue_after_success", False)))
+        result["valid_trial"] = not args.smoke_test
+    except KeyboardInterrupt:
+        interrupted = True
+        result.update(status="interrupted", reason="interrupted", valid_trial=False)
+    except Exception as error:
+        result.update(status="error", reason="pipeline_error", error=str(error), valid_trial=False)
+        (output / "error.log").write_text(traceback.format_exc())
+        print(f"  ERROR: {error}", flush=True)
+    finally:
+        result["evaluation_wall_seconds"] = time.monotonic()-started
+        events.close()
+        if camera is not None:
+            try:
+                camera.close()
+            except Exception as error:
+                result.update(status="error", valid_trial=False, renderer_close_error=str(error))
+                (output / "renderer_close_error.log").write_text(traceback.format_exc())
+        if trajectory is not None:
+            try:
+                trajectory.save()
+                result["trajectory"] = "trajectory.npz"
+                result["recorded_states"] = len(trajectory.states)
+            except Exception as error:
+                result.update(status="error", valid_trial=False, trajectory_error=str(error))
+        write_json(output / "result.json", result)
+        if trajectory is not None and not args.no_video and not interrupted and "trajectory_error" not in result:
+            print("  Physics finished; rendering recorded first/third-person videos.", flush=True)
+            try:
+                result["videos"] = replay(output, fps=args.video_fps, width=args.video_width,
+                                          height=args.video_height, camera_name=args.camera_name,
+                                          image_width=args.image_width, image_height=args.image_height,
+                                          lookat=args.third_lookat, azimuth=args.third_azimuth,
+                                          elevation=args.third_elevation, distance=args.third_distance)
+            except Exception as error:
+                result["video_error"] = str(error)
+                (output / "video_error.log").write_text(traceback.format_exc())
+            write_json(output / "result.json", result)
+    if interrupted:
+        raise KeyboardInterrupt
+    return result
