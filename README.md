@@ -43,7 +43,7 @@ LocoMan is a dataset and benchmark for studying how humanoid robots use whole-bo
 Clone this repository with Git, then download all four folders from Google Drive. After extraction, place `data/`, `mujoco/`, `sonic/` and `models/` directly in the repository root, alongside `train/` and `eval/`. Run the commands below from that root. [Google Drive release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
-git clone https://github.com/zhutengjie/LocoMan.git
+git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
@@ -171,4 +171,4 @@ Third-party components retain their upstream licenses. The SONIC license and ass
 
 ## Feedback
 
-We welcome new policies, results and questions from the community. If you find a problem or have a suggestion, please [open a GitHub issue](https://github.com/zhutengjie/LocoMan/issues).
+We welcome new policies, results and questions from the community. If you find a problem or have a suggestion, please [open a GitHub issue](https://github.com/LocoManBench/LocoMan/issues).

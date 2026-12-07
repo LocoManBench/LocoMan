@@ -43,7 +43,7 @@ LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-m
 用 Git 克隆本仓库，再从 Google Drive 下载全部四个文件夹。解压后，将 `data/`、`mujoco/`、`sonic/` 和 `models/` 直接放在仓库根目录，与 `train/` 和 `eval/` 同级。下文的命令均在仓库根目录运行。[Google Drive 下载](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
-git clone https://github.com/zhutengjie/LocoMan.git
+git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
@@ -168,4 +168,4 @@ bash eval/visualize.sh /path/to/saved/episode
 
 ## 反馈
 
-欢迎使用 LocoMan，分享你的策略和评测结果。如果在使用中遇到问题，或对数据和代码有改进建议，欢迎提交 [GitHub Issue](https://github.com/zhutengjie/LocoMan/issues)。
+欢迎使用 LocoMan，分享你的策略和评测结果。如果在使用中遇到问题，或对数据和代码有改进建议，欢迎提交 [GitHub Issue](https://github.com/LocoManBench/LocoMan/issues)。
