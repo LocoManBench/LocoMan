@@ -19,7 +19,9 @@
 <p align="center">
   <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>Project Website</strong></a>
   &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv Paper</strong></a>
-  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Download Data</strong></a>
+  &nbsp;·&nbsp; <a href="https://huggingface.co/datasets/Zhutengjie/LocoMan"><strong>Hugging Face</strong></a>
+  &nbsp;·&nbsp; <a href="https://www.modelscope.ai/models/zhutengjie/LocoMan"><strong>ModelScope</strong></a>
+  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Google Drive</strong></a>
 </p>
 
 <p align="center">
@@ -28,7 +30,7 @@
 
 ## News
 
-- **December 2026** — We released data for **36 tasks across six categories**, including raw demonstration trajectories and first-person observations rendered in MuJoCo and packaged in LeRobot format. The accompanying scripts check task success in each evaluation scene. [Download the release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+- **2026 年 12 月** — 发布了**六个类别共 36 个任务**的原始演示轨迹和 LeRobot 格式的 MuJoCo 第一视角观测，并提供各评测场景的任务成功判定脚本。[下载本次发布的数据](#数据下载与目录结构)
 
 ## 项目简介
 
@@ -40,22 +42,39 @@ LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-m
 
 ## 数据下载与目录结构
 
-用 Git 克隆本仓库，再从 Google Drive 下载全部四个文件夹。解压后，将 `data/`、`mujoco/`、`sonic/` 和 `models/` 直接放在仓库根目录，与 `train/` 和 `eval/` 同级。下文的命令均在仓库根目录运行。[Google Drive 下载](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+三个下载源均提供相同的四个目录，合计 115.2 GB。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
+下面两种下载方式任选一种。
+
+```bash
+# Hugging Face
+python -m pip install huggingface_hub
+hf download Zhutengjie/LocoMan --repo-type dataset --include '*/*' --local-dir .
+```
+
+```bash
+# ModelScope（需要 Git LFS）
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://www.modelscope.ai/zhutengjie/LocoMan.git ../LocoMan-assets
+git -C ../LocoMan-assets lfs pull && \
+  mv ../LocoMan-assets/data ../LocoMan-assets/mujoco ../LocoMan-assets/sonic ../LocoMan-assets/models .
+```
+
+如使用 Google Drive，解压后将四个目录放在 `train/` 和 `eval/` 旁边。可运行 `(cd models && sha256sum -c SHA256SUMS)` 校验模型文件。
+
 ```text
 LocoMan/
-├── data/                          # 从 Google Drive 下载
+├── data/                          # 演示数据与评测场景
 │   ├── raw_trajectories/          # 原始轨迹
 │   ├── sonic_six_mujoco_left/     # LeRobot 数据
 │   └── eval_tasks_six_categories/ # 测试场景
-├── mujoco/                        # 从 Google Drive 下载，
-├── sonic/                         # 从 Google Drive 下载，
-├── models/                        # 从 Google Drive 下载，
+├── mujoco/                        # 机器人与场景资产
+├── sonic/                         # SONIC 控制器及许可证
+├── models/                        # GR00T 和 WB-WAM 训练权重
 ├── train/                         # 训练启动脚本与源码
 ├── eval/                          # 策略推理、评分、回放与可视化
 └── setup_env.sh
@@ -122,7 +141,7 @@ BATCH_PER_GPU=1 \
 bash train/launcher_wbwam_mujoco.sh
 ```
 
-GR00T 使用 `models/gr00t/GR00T-N1.7-3B` 和 `models/gr00t/Cosmos-Reason2-2B` 初始化。WB-WAM 使用 `models/wbwam/base/` 和 `models/wbwam/pretrain/step_037617.pt`。若从网盘下载后仍缺少这些权重，可运行以下脚本补齐。下载受限模型时，请使用已获得访问权限的 Hugging Face 账号。
+GR00T 使用 `models/gr00t/GR00T-N1.7-3B` 和 `models/gr00t/Cosmos-Reason2-2B` 初始化。WB-WAM 使用 `models/wbwam/base/` 和 `models/wbwam/pretrain/step_037617.pt`。若下载后仍缺少这些权重，可运行以下脚本补齐。下载受限模型时，请使用已获得访问权限的 Hugging Face 账号。
 
 ```bash
 train/.venv-gr00t/bin/python train/scripts/download_gr00t_n17.py
@@ -164,7 +183,7 @@ bash eval/visualize.sh /path/to/saved/episode
 }
 ```
 
-第三方组件沿用各自的上游许可证。SONIC 的许可证和资产声明随 Google Drive 下载内容一起提供，位于 `sonic/` 目录。[GR00T 许可证](eval/sync_eval_mujoco_gr00t/vendor/LICENSE) · [WB-WAM 许可证](eval/sync_eval_mujoco_wbwam/vendor/WBWAM_LICENSE) · [openpi 许可证](eval/sync_eval_mujoco_wbwam/vendor/OPENPI_LICENSE)
+第三方组件沿用各自的上游许可证。发布包的 `sonic/` 目录包含 SONIC 的许可证和资产声明。[GR00T 许可证](eval/sync_eval_mujoco_gr00t/vendor/LICENSE) · [WB-WAM 许可证](eval/sync_eval_mujoco_wbwam/vendor/WBWAM_LICENSE) · [openpi 许可证](eval/sync_eval_mujoco_wbwam/vendor/OPENPI_LICENSE)
 
 ## 反馈
 

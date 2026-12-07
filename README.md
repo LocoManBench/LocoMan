@@ -19,7 +19,9 @@
 <p align="center">
   <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>Project Website</strong></a>
   &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv Paper</strong></a>
-  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Download Data</strong></a>
+  &nbsp;·&nbsp; <a href="https://huggingface.co/datasets/Zhutengjie/LocoMan"><strong>Hugging Face</strong></a>
+  &nbsp;·&nbsp; <a href="https://www.modelscope.ai/models/zhutengjie/LocoMan"><strong>ModelScope</strong></a>
+  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Google Drive</strong></a>
 </p>
 
 <p align="center">
@@ -28,7 +30,7 @@
 
 ## News
 
-- **December 2026** — We released data for **36 tasks across six categories**, including raw demonstration trajectories and first-person observations rendered in MuJoCo and packaged in LeRobot format. The accompanying scripts check task success in each evaluation scene. [Download the release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+- **December 2026** — We released data for **36 tasks across six categories**, including raw demonstration trajectories and first-person observations rendered in MuJoCo and packaged in LeRobot format. The accompanying scripts check task success in each evaluation scene. [Download the release](#download-and-directory-layout)
 
 ## About
 
@@ -40,22 +42,39 @@ LocoMan is a dataset and benchmark for studying how humanoid robots use whole-bo
 
 ## Download and directory layout
 
-Clone this repository with Git, then download all four folders from Google Drive. After extraction, place `data/`, `mujoco/`, `sonic/` and `models/` directly in the repository root, alongside `train/` and `eval/`. Run the commands below from that root. [Google Drive release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+All three download sources contain the same four folders (115.2 GB total). Clone the code first and run the remaining commands from the repository root. [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
+Choose one of the following download methods.
+
+```bash
+# Hugging Face
+python -m pip install huggingface_hub
+hf download Zhutengjie/LocoMan --repo-type dataset --include '*/*' --local-dir .
+```
+
+```bash
+# ModelScope (requires Git LFS)
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://www.modelscope.ai/zhutengjie/LocoMan.git ../LocoMan-assets
+git -C ../LocoMan-assets lfs pull && \
+  mv ../LocoMan-assets/data ../LocoMan-assets/mujoco ../LocoMan-assets/sonic ../LocoMan-assets/models .
+```
+
+For Google Drive, extract the downloaded folders next to `train/` and `eval/`. You can verify the model files with `(cd models && sha256sum -c SHA256SUMS)`.
+
 ```text
 LocoMan/
-├── data/                          # Google Drive
+├── data/                          # demonstrations and evaluation scenes
 │   ├── raw_trajectories/          # Raw trajectories
 │   ├── sonic_six_mujoco_left/     # LeRobot dataset
 │   └── eval_tasks_six_categories/ # Evaluation scenes
-├── mujoco/                        # Google Drive
-├── sonic/                         # Google Drive
-├── models/                        # Google Drive
+├── mujoco/                        # robot and scene assets
+├── sonic/                         # SONIC controller and licenses
+├── models/                        # GR00T and WB-WAM training weights
 ├── train/                         # training launchers and source
 ├── eval/                          # policy inference, scoring, replay and visualization
 └── setup_env.sh
@@ -167,7 +186,7 @@ If you use LocoMan in your research, please cite the [paper](https://arxiv.org/a
 }
 ```
 
-Third-party components retain their upstream licenses. The SONIC license and asset notices accompany the Google Drive download in `sonic/`. [GR00T license](eval/sync_eval_mujoco_gr00t/vendor/LICENSE) · [WB-WAM license](eval/sync_eval_mujoco_wbwam/vendor/WBWAM_LICENSE) · [openpi license](eval/sync_eval_mujoco_wbwam/vendor/OPENPI_LICENSE)
+Third-party components retain their upstream licenses. The release includes the SONIC license and asset notices in `sonic/`. [GR00T license](eval/sync_eval_mujoco_gr00t/vendor/LICENSE) · [WB-WAM license](eval/sync_eval_mujoco_wbwam/vendor/WBWAM_LICENSE) · [openpi license](eval/sync_eval_mujoco_wbwam/vendor/OPENPI_LICENSE)
 
 ## Feedback
 
