@@ -6,6 +6,7 @@ from pathlib import Path
 
 from g1_io import ACTION_WIDTHS, make_observation, pack_action
 from g1_sonic_config import EMBODIMENT, MODALITIES
+from gr00t.configs.model.gr00t_n1d7 import Gr00tN1d7Config
 from gr00t.data.dataset.lerobot_episode_loader import LeRobotEpisodeLoader
 from gr00t.data.dataset.sharded_single_step_dataset import extract_step_data
 from gr00t.data.types import MessageType
@@ -29,8 +30,12 @@ def check_data(dataset_path, model_path, episode_index):
         values = np.vstack(episode[f"action.{key}"].to_numpy())
         assert np.isin(values, [0, 1]).all(), f"Non-binary dataset labels: {key}"
 
+    # setup_env.sh provides the Cosmos directory under its Hub ID in the Isaac-GR00T root.
+    local_backbone = Path(__file__).resolve().parents[2] / Gr00tN1d7Config.model_name
     processor = Gr00tN1d7Processor.from_pretrained(
-        model_path, modality_configs={EMBODIMENT.value: MODALITIES}
+        model_path,
+        modality_configs={EMBODIMENT.value: MODALITIES},
+        model_name=str(local_backbone) if local_backbone.is_dir() else None,
     )
     processor.set_statistics({EMBODIMENT.value: loader.get_dataset_statistics()}, override=True)
     processor.eval()
@@ -102,7 +107,9 @@ def check_model(model_path, processor, step, batch, device):
     from transformers import AutoModel
 
     # Real pretrained weights, official forward/loss/backward and action sampling.
-    model, loading = AutoModel.from_pretrained(model_path, output_loading_info=True)
+    model, loading = AutoModel.from_pretrained(
+        model_path, model_name=processor.model_name, output_loading_info=True
+    )
     for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"):
         assert not loading.get(key), (key, loading.get(key))
     model.to(device=device, dtype=torch.bfloat16)
