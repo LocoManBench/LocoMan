@@ -1,0 +1,163 @@
+<p align="left">
+  <a href="./README.md"><kbd>English</kbd></a> &nbsp; <kbd><strong>简体中文</strong></kbd>
+</p>
+
+<h1 align="center">LocoMan：面向人形机器人全身移动操作的大规模数据集与评测基准</h1>
+
+<p align="center">
+  Tengjie Zhu<sup>1,*</sup>, Guanzhu Ren<sup>1,*</sup>, Tianshuo Yang<sup>2,*</sup>, Fulong Liu<sup>1,*</sup>, Yuyao Zhu<sup>1,*</sup>,<br>
+  Jiancong Ma<sup>3</sup>, Jiacheng Yang<sup>4</sup>, Guanyu Cai<sup>1</sup>, Quanbao Lin<sup>1</sup>, Zhongshan Liu<sup>5</sup>, Ru Ying<sup>5</sup>,<br>
+  Ping Luo<sup>2</sup>, Xiaokang Yang<sup>1</sup>, Liang Xu<sup>6,†</sup>, Yichao Yan<sup>1,‡</sup>, Yao Mu<sup>1,‡</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup> 上海交通大学 &nbsp; <sup>2</sup> 香港大学 &nbsp; <sup>3</sup> 阿联酋大学<br>
+  <sup>4</sup> 浙江大学 &nbsp; <sup>5</sup> 百度 &nbsp; <sup>6</sup> 北京中关村学院<br>
+  <sup>*</sup> 同等贡献 &nbsp; <sup>†</sup> 项目负责人 &nbsp; <sup>‡</sup> 共同通讯作者
+</p>
+
+<p align="center">
+  <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>项目主页</strong></a>
+  &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv 论文</strong></a>
+  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>下载数据</strong></a>
+</p>
+
+<p align="center">
+  <a href="./teaser.pdf"><img src="./assets/teaser.png" width="100%" alt="LocoMan 论文概览，展示代表性任务、策略评测结果、动作分布以及向真实机器人的零样本迁移。"></a>
+</p>
+
+## 最新动态
+
+- **2026 年 12 月**，我们开源了 **六类共 36 个任务** 的数据，包括原始示范轨迹、由 MuJoCo 渲染并整理为 LeRobot 格式的第一视角数据，以及供两种策略统一评测的场景。[下载本次发布的数据](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+
+## 项目简介
+
+LocoMan 研究人形机器人如何在操作物体时协同行走、调整姿态并控制全身。论文介绍了 121 个任务。本次发布覆盖上肢操作、下肢控制、姿态适应、全身协调、双手协调和长程执行六类能力，每类各选取 6 个任务。
+
+1. **可回放的原始轨迹。** 每条录制都包含一份 MuJoCo 场景快照和一份 CSV 轨迹，记录机器人与物体的运动。场景内置该任务标定好的头部左目相机，可直接回放第一视角。
+2. **MuJoCo 渲染的 LeRobot 数据。** LeRobot v2.1 数据集包含 4,549 条轨迹，共 2,574,111 帧，采样频率为 50 Hz。每条轨迹包含第一视角 RGB 图像、机器人状态、SONIC 动作和语言指令。
+3. **训练、推理与自动评测。** 仓库提供 GR00T N1.7 和 WB-WAM 在同一数据集上的微调示例。评测时，策略接收 MuJoCo 的当前相机图像和机器人状态，由 SONIC 1.1 控制器执行动作。两个模型在每个任务上使用相同的 20 个固定初始场景，**每个模型共评测 720 场**。
+
+## 数据下载与目录结构
+
+用 Git 克隆本仓库，再从 Google Drive 下载全部四个文件夹。解压后，将 `data/`、`mujoco/`、`sonic/` 和 `models/` 直接放在仓库根目录，与 `train/` 和 `eval/` 同级。下文的命令均在仓库根目录运行。[Google Drive 下载](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+
+```bash
+git clone https://github.com/zhutengjie/LocoMan.git
+cd LocoMan
+```
+
+```text
+LocoMan/
+├── data/                          # 从 Google Drive 下载
+│   ├── raw_trajectories/          # <类别>/task1 至 task6/<录制目录>/
+│   ├── sonic_six_mujoco_left/     # LeRobot v2.1，含 data/、videos/、meta/
+│   └── eval_tasks_six_categories/ # <类别>/<任务>/ 下含 camera.json 和 scene_00 至 scene_19
+├── mujoco/                        # 从 Google Drive 下载，含网格、纹理和机器人模型
+├── sonic/                         # 从 Google Drive 下载，含 SONIC 控制器
+├── models/                        # 从 Google Drive 下载，含模型权重等文件
+├── train/                         # 训练启动脚本与源码
+├── eval/                          # 策略推理、评分、回放与可视化
+└── setup_env.sh
+```
+
+每个类别都从 `task1` 开始编号。匹配原始录制与评测任务时，请使用包含类别的完整任务名，例如 `Upper-Body-Manipulation/task3`。在 LeRobot 数据集中，`meta/episodes.jsonl` 的 `task_id` 和 `source_recording` 字段记录了每条轨迹对应的任务和原始录制。
+
+## 环境安装
+
+训练与策略推理需要支持 BF16 的 NVIDIA GPU。在 x86-64 架构的 Ubuntu 22.04 或 24.04 服务器上，先安装兼容 CUDA 12.8 的 NVIDIA 驱动，再运行以下命令。安装脚本会创建所需的 Python 环境，遇到缺失的系统包时会调用 `sudo` 安装。多机训练时，每个节点都需要执行环境安装。
+
+```bash
+bash setup_env.sh
+git lfs install --local
+git lfs pull --include="eval/sync_eval_mujoco_wbwam/text_embeddings/*.pt"
+```
+
+Git LFS 用于下载 WB-WAM 预先计算的任务文本嵌入。只做训练时可运行 `bash train/setup_env.sh`，只做策略评测时可运行 `bash eval/setup_env.sh`，只需回放和导出视频时可运行 `bash eval/setup_env.sh --sim-only`。各启动脚本会自动选择对应的 Python 环境。在支持图形渲染的 NVIDIA 服务器上，MuJoCo 使用 EGL 进行无显示器渲染。
+
+## 原始轨迹回放
+
+向脚本传入包含 `data.csv` 的录制目录即可回放该条轨迹。也可以直接传入任务目录，脚本会按路径排序，回放其中的第一条录制。它在 MuJoCo 中恢复机器人和物体的位姿，并通过该任务的左目相机 `head_camera_left` 导出 MP4 视频。
+
+```bash
+bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 \
+  --max-frames 100 --output results/replay-preview.mp4
+```
+
+这条命令以 50 Hz 导出 2 秒的预览。省略 `--max-frames` 和 `--output` 即可回放完整录制，视频保存在 `results/raw_replay/` 下。
+
+## 训练
+
+两个训练脚本都读取本次发布的 LeRobot 数据集，batch size 按单张 GPU 计算。训练默认使用全部可见 GPU，支持在 Slurm 和 DLC 的多节点任务中运行。各节点需要共享数据、模型和输出路径。首次运行时使用自己的 SwanLab 账号登录。如需在本地记录日志，可设置 `SWANLAB_MODE=offline`。
+
+**GR00T N1.7**
+
+```bash
+bash train/launcher_gr00t_n17_dlc.sh \
+  --dataset-path data/sonic_six_mujoco_left \
+  --output-dir results/training/gr00t \
+  --batch-size 4
+```
+
+**WB-WAM**
+
+```bash
+DATASET_PATH="$PWD/data/sonic_six_mujoco_left" \
+OUTPUT_DIR="$PWD/results/training/wbwam" \
+BATCH_PER_GPU=1 \
+bash train/launcher_wbwam_mujoco.sh
+```
+
+GR00T 使用 `models/gr00t/GR00T-N1.7-3B` 和 `models/gr00t/Cosmos-Reason2-2B` 初始化。WB-WAM 使用 `models/wbwam/base/` 和 `models/wbwam/pretrain/step_037617.pt`。若从网盘下载后仍缺少这些权重，可运行以下脚本补齐。下载受限模型时，请使用已获得访问权限的 Hugging Face 账号。
+
+```bash
+train/.venv-gr00t/bin/python train/scripts/download_gr00t_n17.py
+train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/download_sonic_assets.py \
+  --output models/wbwam
+```
+
+## 策略推理与评测
+
+选择 checkpoint 前，可以先预览任务和场景数量。两个启动脚本默认使用全部可见 GPU，均支持通过 `CUDA_VISIBLE_DEVICES` 指定可用设备。
+
+```bash
+bash eval/sync_eval_mujoco_gr00t/run.sh all --dry-run
+bash eval/sync_eval_mujoco_wbwam/run.sh all --dry-run
+```
+
+两个评测脚本的 `CHECKPOINT=""` 默认留空。运行全量评测时，将对应命令的示例路径替换为自己的微调 checkpoint。如果向 WB-WAM 传入训练状态目录，请在原训练输出目录下保留同一步数的 `checkpoints/weights/` 权重，以及 `config.yaml` 和 `dataset_stats.json`。
+
+```bash
+bash eval/sync_eval_mujoco_gr00t/run.sh all \
+  --checkpoint "/path/to/gr00t/checkpoint-<step>"
+bash eval/sync_eval_mujoco_wbwam/run.sh all \
+  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
+```
+
+要先试跑一个场景，可在任一命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。每次评测会将逐场轨迹和汇总表 `summary.csv` 写入相应评测器的 `results/` 目录。将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
+
+```bash
+bash eval/visualize.sh /path/to/saved/episode
+```
+
+## 引用
+
+如果在研究中使用了 LocoMan，欢迎引用我们的论文。[arXiv 论文](https://arxiv.org/abs/2612.01678)
+
+```bibtex
+@article{zhu2026locoman,
+  title   = {{LocoMan}: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation},
+  author  = {Zhu, Tengjie and Ren, Guanzhu and Yang, Tianshuo and Liu, Fulong and
+             Zhu, Yuyao and Ma, Jiancong and Yang, Jiacheng and Cai, Guanyu and
+             Lin, Quanbao and Liu, Zhongshan and Ying, Ru and Luo, Ping and
+             Yang, Xiaokang and Xu, Liang and Yan, Yichao and Mu, Yao},
+  journal = {arXiv preprint arXiv:2612.01678},
+  year    = {2026}
+}
+```
+
+第三方组件沿用各自的上游许可证。SONIC 的许可证和资产声明随 Google Drive 下载内容一起提供，位于 `sonic/` 目录。[GR00T 许可证](eval/sync_eval_mujoco_gr00t/vendor/LICENSE) · [WB-WAM 许可证](eval/sync_eval_mujoco_wbwam/vendor/WBWAM_LICENSE) · [openpi 许可证](eval/sync_eval_mujoco_wbwam/vendor/OPENPI_LICENSE)
+
+## 反馈
+
+欢迎使用 LocoMan，分享你的策略和评测结果。如果在使用中遇到问题，或对数据和代码有改进建议，欢迎提交 [GitHub Issue](https://github.com/zhutengjie/LocoMan/issues)。

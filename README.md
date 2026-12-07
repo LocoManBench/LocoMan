@@ -1,3 +1,7 @@
+<p align="left">
+  <kbd><strong>English</strong></kbd> &nbsp; <a href="./README.zh-CN.md"><kbd>简体中文</kbd></a>
+</p>
+
 <h1 align="center">LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation</h1>
 
 <p align="center">
