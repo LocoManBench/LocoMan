@@ -77,14 +77,28 @@ Git LFS supplies the cached WB-WAM task text embeddings. For a smaller installat
 
 ## Replay a demonstration
 
-Pass a recording directory containing `data.csv`, or pass a task directory to replay its first recording in sorted path order. The script restores the recorded robot and object poses in MuJoCo and writes an MP4 from the task's `head_camera_left`.
+Both modes restore the recorded robot and object poses from CSV and use the task's calibrated first-person camera, `head_camera_left`. For replay alone, install the environment with `bash eval/setup_env.sh --sim-only`.
+
+### Browse a whole task in the live viewer
+
+From a graphical desktop or an X11 forwarding session with OpenGL support, pass the **task directory** to `--view`. This opens a MuJoCo window and plays the first recording in directory-name order.
 
 ```bash
-bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 \
-  --output results/replay-preview.mp4
+bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 --view
 ```
 
-This command writes the full replay to `results/replay-preview.mp4`. If you omit `--output`, the video is saved under `results/raw_replay/`.
+Press **Space** to pause or resume, **7** to replay the current recording, **8** to advance, and **Esc** to exit. Playback holds the final frame of each recording for inspection.
+
+### Render one recording offline
+
+To export an MP4 on a headless server, pass a **single recording directory** containing `data.csv` and `model_snapshot/`. This example exports `20260824_153532_g1_sim` from `task3`.
+
+```bash
+bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3/20260824_153532_g1_sim \
+  --output results/task3-20260824_153532.mp4
+```
+
+The default export includes the full recording at 50 FPS. If you omit `--output`, the video is saved under `results/raw_replay/<category>/<task>/<recording>/first_person.mp4`.
 
 <a id="训练"></a>
 

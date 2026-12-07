@@ -77,14 +77,28 @@ Git LFS 用于下载 WB-WAM 预先计算的任务文本嵌入。只做训练时�
 
 ## 原始轨迹回放
 
-向脚本传入包含 `data.csv` 的录制目录即可回放该条轨迹。也可以直接传入任务目录，脚本会按路径排序，回放其中的第一条录制。它在 MuJoCo 中恢复机器人和物体的位姿，并通过该任务的左目相机 `head_camera_left` 导出 MP4 视频。
+两种模式都从 CSV 恢复机器人与物体的位姿，并使用任务标定的第一视角相机 `head_camera_left`。只做回放时，运行 `bash eval/setup_env.sh --sim-only` 即可安装所需环境。
+
+### 在线查看整个任务
+
+在图形桌面或支持 OpenGL 的 X11 转发会话中，将**整个任务目录**传给 `--view`。下面的命令会打开 MuJoCo 窗口，按目录名排序，从第一条轨迹开始播放。
 
 ```bash
-bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 \
-  --output results/replay-preview.mp4
+bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 --view
 ```
 
-这条命令会将完整回放写入 `results/replay-preview.mp4`。省略 `--output` 时，视频保存在 `results/raw_replay/` 下。
+**空格**暂停或继续，**7** 重播当前轨迹，**8** 切到下一条，**Esc** 退出。每条轨迹播完会停在最后一帧，便于查看。
+
+### 离线渲染一条轨迹
+
+在无显示器的服务器上也能导出 MP4。输入目录要具体到一条包含 `data.csv` 和 `model_snapshot/` 的录制。下面的命令导出 `task3` 中的 `20260824_153532_g1_sim`。
+
+```bash
+bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3/20260824_153532_g1_sim \
+  --output results/task3-20260824_153532.mp4
+```
+
+默认以 50 FPS 导出完整轨迹。省略 `--output` 时，视频保存在 `results/raw_replay/<类别>/<任务>/<录制目录>/first_person.mp4`。
 
 ## 训练
 

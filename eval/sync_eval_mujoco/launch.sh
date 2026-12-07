@@ -38,6 +38,14 @@ if [[ ! -x "$python" ]]; then
 fi
 for argument in "$@"; do
     case "$argument" in
+        --view)
+            if [[ "${2:-}" == eval.sync_eval_mujoco.replay_raw ]]; then
+                # The interactive window owns its GLFW context; the MP4 path uses the headless probe.
+                export MUJOCO_GL=glfw
+                unset PYOPENGL_PLATFORM
+                exec "$python" "$@"
+            fi
+            ;;
         eval.sync_eval_mujoco_wbwam.preflight|eval.sync_eval_mujoco_wbwam.audit|eval.sync_eval_mujoco_wbwam.prepare|eval.sync_eval_mujoco_gr00t.audit_eval|--help|-h|--dry-run|--preflight-only)
             if [[ "${MUJOCO_GL:-auto}" == auto ]]; then export MUJOCO_GL=egl; fi
             exec "$python" "$@"

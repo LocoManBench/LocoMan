@@ -108,3 +108,31 @@ def test_same_task_number_and_recording_name_in_two_categories(tmp_path, monkeyp
         replay_raw.main()
         render.assert_called_with(recording, tmp_path / "results/raw_replay" / name / "recording/first_person.mp4",
                                   None, fps=50, speed=1.0)
+
+
+def test_view_browses_all_task_recordings_in_order(tmp_path, monkeypatch):
+    from eval.sync_eval_mujoco import replay_viewer
+
+    task = tmp_path / "task3"
+    for name in ("02", "01"):
+        recording = task / name
+        recording.mkdir(parents=True)
+        (recording / "data.csv").touch()
+    view, export = Mock(), Mock()
+    monkeypatch.setattr(replay_viewer, "view_recordings", view)
+    monkeypatch.setattr(replay_raw, "replay", export)
+    monkeypatch.setenv("LOCOMAN_REPLAY_CWD", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["replay_raw.sh", "task3", "--view", "--speed", "2"])
+    replay_raw.main()
+    view.assert_called_once_with([task / "01", task / "02"], replay_raw.load_recording, speed=2.0)
+    export.assert_not_called()
+
+
+def test_live_clock_applies_every_pose_before_the_next_video_tick(tmp_path, model):
+    path = write_csv(tmp_path, ["control_time_s", "mujoco_time_s", "[qpos0]", "[qpos1]"],
+                     [[8, 2, 0, .1], [8.005, 3, .2, .9], [8.02, 0, .3, ""], ["", "", .4, ""],
+                      [8.025, 1, .5, ""]])
+    frames = [(elapsed, state.time, *state.qpos) for elapsed, state in
+              replay_raw.timed_frames(path, model, mujoco.MjData(model))]
+    np.testing.assert_allclose(frames, [[0, 2, 0, .1], [.005, 3, .2, .9], [.02, 0, .3, .9],
+                                        [.0225, 0, .4, .9], [.025, 1, .5, .9]])
