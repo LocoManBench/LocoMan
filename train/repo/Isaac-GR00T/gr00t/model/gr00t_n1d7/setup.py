@@ -90,6 +90,7 @@ class Gr00tN1d7Pipeline(ModelPipeline):
             }
             model, loading_info = AutoModel.from_pretrained(
                 self.config.training.start_from_checkpoint,
+                model_name=self.model_config.model_name,
                 tune_llm=self.config.model.tune_llm,
                 tune_visual=self.config.model.tune_visual,
                 tune_projector=self.config.model.tune_projector,
