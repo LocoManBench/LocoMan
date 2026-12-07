@@ -28,11 +28,11 @@
 
 ## News
 
-- **December 2026** — We released data for **36 tasks across six categories**, with raw demonstrations, first-person MuJoCo recordings in LeRobot format, and evaluation scenes for both policies. [Download the release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+- **December 2026** — We released data for **36 tasks across six categories**, including raw demonstration trajectories and first-person observations rendered in MuJoCo and packaged in LeRobot format. The accompanying scripts check task success in each evaluation scene. [Download the release](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ## About
 
-LocoMan studies how a humanoid coordinates walking, posture and manipulation. The paper describes 121 tasks. This release includes six tasks each from Upper-Body Manipulation, Lower-Body Control, Postural Adaptation, Whole-Body Coordination, Bimanual Coordination and Long-Horizon Execution.
+LocoMan is a dataset and benchmark for studying how humanoid robots use whole-body motion to coordinate locomotion and manipulation. It groups 121 tasks into six categories according to the movements they require. This repository provides data and code for 36 of those tasks.
 
 1. **Replayable demonstrations.** Each raw recording pairs a MuJoCo scene snapshot with a CSV trajectory of the robot and objects. The scene includes the calibrated left head camera used for that task.
 2. **MuJoCo-rendered LeRobot data.** The LeRobot v2.1 dataset contains 4,549 episodes and 2,574,111 frames at 50 Hz. It pairs first-person RGB with robot state, SONIC actions and language instructions.
@@ -50,12 +50,12 @@ cd LocoMan
 ```text
 LocoMan/
 ├── data/                          # Google Drive
-│   ├── raw_trajectories/          # <Category>/task1 … task6/<recording>/
-│   ├── sonic_six_mujoco_left/     # LeRobot v2.1: data/, videos/, meta/
-│   └── eval_tasks_six_categories/ # <Category>/<task>/camera.json and scene_00 … scene_19
-├── mujoco/                        # Google Drive · meshes, textures and robot assets
-├── sonic/                         # Google Drive · SONIC controller files
-├── models/                        # Google Drive · model assets
+│   ├── raw_trajectories/          # Raw trajectories
+│   ├── sonic_six_mujoco_left/     # LeRobot dataset
+│   └── eval_tasks_six_categories/ # Evaluation scenes
+├── mujoco/                        # Google Drive
+├── sonic/                         # Google Drive
+├── models/                        # Google Drive
 ├── train/                         # training launchers and source
 ├── eval/                          # policy inference, scoring, replay and visualization
 └── setup_env.sh
@@ -73,7 +73,7 @@ git lfs install --local
 git lfs pull --include="eval/sync_eval_mujoco_wbwam/text_embeddings/*.pt"
 ```
 
-Git LFS supplies the cached WB-WAM task text embeddings. For a smaller installation, run `bash train/setup_env.sh` for training, `bash eval/setup_env.sh` for policy evaluation, or `bash eval/setup_env.sh --sim-only` for replay and video export. The launchers select their own Python environments. MuJoCo uses headless EGL on NVIDIA servers with graphics support.
+Git LFS supplies the cached WB-WAM task text embeddings. For a smaller installation, run `bash train/setup_env.sh` for training, `bash eval/setup_env.sh` for policy evaluation, or `bash eval/setup_env.sh --sim-only` for replay and video export. The launchers select their own Python environments. On NVIDIA servers with graphics support, MuJoCo renders with EGL.
 
 ## Replay a demonstration
 
@@ -81,10 +81,10 @@ Pass a recording directory containing `data.csv`, or pass a task directory to re
 
 ```bash
 bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3 \
-  --max-frames 100 --output results/replay-preview.mp4
+  --output results/replay-preview.mp4
 ```
 
-This produces a two-second preview at 50 Hz. Omit both options to export the full recording under `results/raw_replay/`.
+This command writes the full replay to `results/replay-preview.mp4`. If you omit `--output`, the video is saved under `results/raw_replay/`.
 
 <a id="训练"></a>
 
@@ -120,14 +120,9 @@ train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/downloa
 
 ## Policy inference and evaluation
 
-Preview the task and scene counts before selecting a checkpoint. Both launchers detect all visible GPUs and honor `CUDA_VISIBLE_DEVICES`.
+Both launchers use all visible GPUs by default and honor `CUDA_VISIBLE_DEVICES`.
 
-```bash
-bash eval/sync_eval_mujoco_gr00t/run.sh all --dry-run
-bash eval/sync_eval_mujoco_wbwam/run.sh all --dry-run
-```
-
-To run the full benchmark, replace each example path with your fine-tuned checkpoint and run the corresponding command. Both scripts ship with `CHECKPOINT=""`. For WB-WAM, keep the matching `checkpoints/weights/`, `config.yaml` and `dataset_stats.json` in the training output tree when passing a state directory.
+To run the full benchmark, replace the example path with your fine-tuned checkpoint and run the corresponding command. For WB-WAM, keep the matching `checkpoints/weights/`, `config.yaml` and `dataset_stats.json` in the training output tree when passing a state directory.
 
 ```bash
 bash eval/sync_eval_mujoco_gr00t/run.sh all \
