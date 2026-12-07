@@ -20,7 +20,6 @@
   <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>Project Website</strong></a>
   &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv Paper</strong></a>
   &nbsp;·&nbsp; <a href="https://huggingface.co/datasets/Zhutengjie/LocoMan"><strong>Hugging Face</strong></a>
-  &nbsp;·&nbsp; <a href="https://www.modelscope.ai/models/zhutengjie/LocoMan"><strong>ModelScope</strong></a>
   &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Google Drive</strong></a>
 </p>
 
@@ -42,27 +41,21 @@ LocoMan is a dataset and benchmark for studying how humanoid robots use whole-bo
 
 ## Download and directory layout
 
-All three download sources contain the same four folders (115.2 GB total). Clone the code first and run the remaining commands from the repository root. [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+The release contains 62,496 files (115.2 GB) across four folders. It is available on Hugging Face and Google Drive. Clone the code first and run the remaining commands from the repository root. [Hugging Face dataset](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
-Choose one of the following download methods.
+The following commands download all four folders from Hugging Face into the clone.
 
 ```bash
-# Hugging Face
 python -m pip install huggingface_hub
 hf download Zhutengjie/LocoMan --repo-type dataset --include '*/*' --local-dir .
 ```
 
-```bash
-# ModelScope (requires Git LFS)
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://www.modelscope.ai/zhutengjie/LocoMan.git ../LocoMan-assets
-git -C ../LocoMan-assets lfs pull && \
-  mv ../LocoMan-assets/data ../LocoMan-assets/mujoco ../LocoMan-assets/sonic ../LocoMan-assets/models .
-```
+For just the LeRobot dataset, use `--include 'data/sonic_six_mujoco_left/*'`.
 
 For Google Drive, extract the downloaded folders next to `train/` and `eval/`. You can verify the model files with `(cd models && sha256sum -c SHA256SUMS)`.
 

@@ -20,7 +20,6 @@
   <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>Project Website</strong></a>
   &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv Paper</strong></a>
   &nbsp;·&nbsp; <a href="https://huggingface.co/datasets/Zhutengjie/LocoMan"><strong>Hugging Face</strong></a>
-  &nbsp;·&nbsp; <a href="https://www.modelscope.ai/models/zhutengjie/LocoMan"><strong>ModelScope</strong></a>
   &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Google Drive</strong></a>
 </p>
 
@@ -42,27 +41,21 @@ LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-m
 
 ## 数据下载与目录结构
 
-三个下载源均提供相同的四个目录，合计 115.2 GB。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+本次发布的四个目录共含 62,496 个文件，合计 115.2 GB，可从 Hugging Face 或 Google Drive 下载。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face 数据集](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
 ```
 
-下面两种下载方式任选一种。
+运行以下命令可从 Hugging Face 下载全部四个目录。
 
 ```bash
-# Hugging Face
 python -m pip install huggingface_hub
 hf download Zhutengjie/LocoMan --repo-type dataset --include '*/*' --local-dir .
 ```
 
-```bash
-# ModelScope（需要 Git LFS）
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://www.modelscope.ai/zhutengjie/LocoMan.git ../LocoMan-assets
-git -C ../LocoMan-assets lfs pull && \
-  mv ../LocoMan-assets/data ../LocoMan-assets/mujoco ../LocoMan-assets/sonic ../LocoMan-assets/models .
-```
+只下载 LeRobot 数据集时，将筛选参数改为 `--include 'data/sonic_six_mujoco_left/*'`。
 
 如使用 Google Drive，解压后将四个目录放在 `train/` 和 `eval/` 旁边。可运行 `(cd models && sha256sum -c SHA256SUMS)` 校验模型文件。
 
