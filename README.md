@@ -5,9 +5,23 @@
 <h1 align="center">LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation</h1>
 
 <p align="center">
-  Tengjie Zhu<sup>1,*</sup>, Guanzhu Ren<sup>1,*</sup>, Tianshuo Yang<sup>2,*</sup>, Fulong Liu<sup>1,*</sup>, Yuyao Zhu<sup>1,*</sup>,<br>
-  Jiancong Ma<sup>3</sup>, Jiacheng Yang<sup>4</sup>, Guanyu Cai<sup>1</sup>, Quanbao Lin<sup>1</sup>, Zhongshan Liu<sup>5</sup>, Ru Ying<sup>5</sup>,<br>
-  Ping Luo<sup>2</sup>, Xiaokang Yang<sup>1</sup>, Liang Xu<sup>6,†</sup>, Yichao Yan<sup>1,‡</sup>, Yao Mu<sup>1,‡</sup>
+  <a name="authors"></a>
+  <a href="https://zhutengjie.github.io/">Tengjie Zhu</a><sup>1,*</sup>,
+  <a href="#authors">Guanzhu Ren</a><sup>1,*</sup>,
+  <a href="https://tianshuoy.github.io/">Tianshuo Yang</a><sup>2,*</sup>,
+  <a href="#authors">Fulong Liu</a><sup>1,*</sup>,
+  <a href="#authors">Yuyao Zhu</a><sup>1,*</sup>,<br>
+  <a href="#authors">Jiancong Ma</a><sup>3</sup>,
+  <a href="#authors">Jiacheng Yang</a><sup>4</sup>,
+  <a href="#authors">Guanyu Cai</a><sup>1</sup>,
+  <a href="#authors">Quanbao Lin</a><sup>1</sup>,
+  <a href="#authors">Zhongshan Liu</a><sup>5</sup>,
+  <a href="#authors">Ru Ying</a><sup>5</sup>,<br>
+  <a href="https://datascience.hku.hk/people/ping-luo/">Ping Luo</a><sup>2</sup>,
+  <a href="https://english.seiee.sjtu.edu.cn/english/detail/842_802.htm">Xiaokang Yang</a><sup>1</sup>,
+  <a href="https://liangxuy.github.io/">Liang Xu</a><sup>6,†</sup>,
+  <a href="https://daodaofr.github.io/">Yichao Yan</a><sup>1,‡</sup>,
+  <a href="https://yaomarkmu.github.io/">Yao Mu</a><sup>1,‡</sup>
 </p>
 
 <p align="center">
