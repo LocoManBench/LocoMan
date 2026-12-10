@@ -168,25 +168,47 @@ train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/downloa
 
 ## Policy inference and evaluation
 
-Both launchers use all visible GPUs by default and honor `CUDA_VISIBLE_DEVICES`.
+Run the commands below from the repository root after downloading the evaluation assets and completing the installation. Both launchers use all visible GPUs by default and honor `CUDA_VISIBLE_DEVICES`.
 
-The released policies are GR00T N1.7 at step 70,000 and WB-WAM at step 15,000. If you already have the original assets, run the corresponding download command from the repository root to add either policy. [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+### Evaluate the released checkpoints
+
+Choose a policy below to test one MuJoCo scene from `Upper-Body-Manipulation/task3`. If you already have the checkpoint, run its `bash` command directly. To run the full benchmark of 36 tasks and 20 scenes per task, remove the line containing `--tasks` and `--num-scenes`. [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+
+**GR00T N1.7 (`checkpoint-70000`)**
 
 ```bash
 hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/gr00t/checkpoint-70000/*'
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
+bash eval/sync_eval_mujoco_gr00t/run.sh all \
+  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
+  --checkpoint models/gr00t/checkpoint-70000
 ```
 
-To run the full benchmark, pass the GR00T directory or the WB-WAM `.pt` file to its launcher. Keep `config.yaml` and `dataset_stats.json` next to the WB-WAM file. You can also pass your own fine-tuned checkpoint. For a WB-WAM training state directory, keep the matching `checkpoints/weights/`, `config.yaml` and `dataset_stats.json` in the training output tree.
+**WB-WAM (`step_015000`)**
 
 ```bash
-bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --checkpoint models/gr00t/checkpoint-70000
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
 bash eval/sync_eval_mujoco_wbwam/run.sh all \
+  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
   --checkpoint models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/step_015000.pt
 ```
 
-To test a single scene first, append `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` to either command. Both policies start from the mean of the densest group of standing first frames in the six-category demonstrations, calibrated under SONIC in MuJoCo. The reset preserves each scene's horizontal position and heading. Each trial runs 0.4 seconds of SONIC standing control before the first policy observation and the start of the task clock. Use `--initial-pose xml --settle-seconds 0` to reproduce a direct XML start.
+### Evaluate your own checkpoint
+
+Replace the example path for your policy and run its command to evaluate the full benchmark. To test just one scene, append `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`.
+
+```bash
+bash eval/sync_eval_mujoco_gr00t/run.sh all \
+  --checkpoint "/path/to/gr00t/checkpoint-<step>"
+
+bash eval/sync_eval_mujoco_wbwam/run.sh all \
+  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
+```
+
+For GR00T, pass the fine-tuned checkpoint directory. For WB-WAM, keep the matching `checkpoints/weights/step_XXXXXX.pt`, `config.yaml` and `dataset_stats.json` in the training output tree. You can also pass a standalone `step_XXXXXX.pt` file with `config.yaml` and `dataset_stats.json` beside it.
+
+### Evaluation settings and results
+
+Both policies start from the mean of the densest group of standing first frames in the six-category demonstrations, calibrated under SONIC in MuJoCo. The reset preserves each scene's horizontal position and heading. Each trial runs 0.4 seconds of SONIC standing control before the first policy observation and the start of the task clock. Use `--initial-pose xml --settle-seconds 0` to reproduce a direct XML start.
 
 The calibrated stance ships with the evaluator. To regenerate it, run `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <six-category-demonstration-root>` from the repository root.
 

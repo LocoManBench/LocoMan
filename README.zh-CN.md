@@ -166,24 +166,47 @@ train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/downloa
 
 ## 策略推理与评测
 
-两个启动脚本默认使用全部可见 GPU，均支持通过 `CUDA_VISIBLE_DEVICES` 指定可用设备。
-本次提供 GR00T N1.7 第 70,000 步和 WB-WAM 第 15,000 步的微调权重。如果已经下载原始资源，可在仓库根目录按需运行对应命令，补齐所需策略。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+下载评测资源并完成环境安装后，在仓库根目录运行以下命令。两个启动脚本默认使用全部可见 GPU，均支持通过 `CUDA_VISIBLE_DEVICES` 指定可用设备。
+
+### 使用 LocoMan 发布的权重
+
+选择一个模型，即可在 MuJoCo 中测试 `Upper-Body-Manipulation/task3` 的一个场景。如果已经下载了对应权重，直接运行该模型的 `bash` 命令即可。要评测全部 36 个任务（每个任务 20 个场景），删除包含 `--tasks` 和 `--num-scenes` 的那一行。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+
+**GR00T N1.7（`checkpoint-70000`）**
 
 ```bash
 hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/gr00t/checkpoint-70000/*'
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
+bash eval/sync_eval_mujoco_gr00t/run.sh all \
+  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
+  --checkpoint models/gr00t/checkpoint-70000
 ```
 
-运行全量评测时，GR00T 传入权重目录，WB-WAM 传入 `.pt` 文件，并将对应的 `config.yaml` 和 `dataset_stats.json` 保留在该文件旁。也可以传入自己的微调 checkpoint。如果向 WB-WAM 传入训练状态目录，请在原训练输出目录下保留同一步数的 `checkpoints/weights/` 权重，以及 `config.yaml` 和 `dataset_stats.json`。
+**WB-WAM（`step_015000`）**
 
 ```bash
-bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --checkpoint models/gr00t/checkpoint-70000
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
 bash eval/sync_eval_mujoco_wbwam/run.sh all \
+  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
   --checkpoint models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/step_015000.pt
 ```
 
-要先试跑一个场景，可在任一命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
+### 使用自己的权重
+
+将对应模型的示例路径替换为自己的 checkpoint 路径，即可运行全量评测。要先测试一个场景，在命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。
+
+```bash
+bash eval/sync_eval_mujoco_gr00t/run.sh all \
+  --checkpoint "/path/to/gr00t/checkpoint-<step>"
+
+bash eval/sync_eval_mujoco_wbwam/run.sh all \
+  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
+```
+
+GR00T 使用微调 checkpoint 目录。WB-WAM 使用训练状态目录时，需在训练输出目录中保留同一步数的 `checkpoints/weights/step_XXXXXX.pt`、`config.yaml` 和 `dataset_stats.json`。也可以直接传入独立的 `step_XXXXXX.pt` 文件，将配套的 `config.yaml` 和 `dataset_stats.json` 放在该文件旁。
+
+### 评测设置与结果
+
+两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
 
 站姿参数随仓库提供。要从原始示范重新标定，可在仓库根目录运行 `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <六类任务目录>`。
 
