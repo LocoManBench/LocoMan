@@ -63,7 +63,7 @@ LocoMan is a dataset and benchmark for studying how humanoid robots use whole-bo
 
 ## Download and directory layout
 
-The release contains 62,496 files (115.2 GB) across four folders. It is available on Hugging Face and Google Drive. Clone the code first and run the remaining commands from the repository root. [Hugging Face dataset](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+The original data and training assets contain 62,496 files (115.2 GB) across four folders and are available on Hugging Face and Google Drive. The full Hugging Face download also includes the two fine-tuned policy checkpoints (18.96 GB). Clone the code first and run the remaining commands from the repository root. [Hugging Face dataset](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
@@ -89,7 +89,7 @@ LocoMan/
 │   └── eval_tasks_six_categories/ # Evaluation scenes
 ├── mujoco/                        # robot and scene assets
 ├── sonic/                         # SONIC controller and licenses
-├── models/                        # GR00T and WB-WAM training weights
+├── models/                        # GR00T and WB-WAM training and inference weights
 ├── train/                         # training launchers and source
 ├── eval/                          # policy inference, scoring, replay and visualization
 └── setup_env.sh
@@ -170,13 +170,20 @@ train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/downloa
 
 Both launchers use all visible GPUs by default and honor `CUDA_VISIBLE_DEVICES`.
 
-To run the full benchmark, replace the example path with your fine-tuned checkpoint and run the corresponding command. For WB-WAM, keep the matching `checkpoints/weights/`, `config.yaml` and `dataset_stats.json` in the training output tree when passing a state directory.
+The released policies are GR00T N1.7 at step 70,000 and WB-WAM at step 15,000. If you already have the original assets, run the corresponding download command from the repository root to add either policy. [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/gr00t/checkpoint-70000/*'
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
+```
+
+To run the full benchmark, pass the GR00T directory or the WB-WAM `.pt` file to its launcher. Keep `config.yaml` and `dataset_stats.json` next to the WB-WAM file. You can also pass your own fine-tuned checkpoint. For a WB-WAM training state directory, keep the matching `checkpoints/weights/`, `config.yaml` and `dataset_stats.json` in the training output tree.
 
 ```bash
 bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --checkpoint "/path/to/gr00t/checkpoint-<step>"
+  --checkpoint models/gr00t/checkpoint-70000
 bash eval/sync_eval_mujoco_wbwam/run.sh all \
-  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
+  --checkpoint models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/step_015000.pt
 ```
 
 To test a single scene first, append `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` to either command. Both policies start from the mean of the densest group of standing first frames in the six-category demonstrations, calibrated under SONIC in MuJoCo. The reset preserves each scene's horizontal position and heading. Each trial runs 0.4 seconds of SONIC standing control before the first policy observation and the start of the task clock. Use `--initial-pose xml --settle-seconds 0` to reproduce a direct XML start.

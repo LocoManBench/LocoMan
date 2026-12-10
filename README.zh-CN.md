@@ -63,7 +63,7 @@ LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-m
 
 ## 数据下载与目录结构
 
-本次发布的四个目录共含 62,496 个文件，合计 115.2 GB，可从 Hugging Face 或 Google Drive 下载。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face 数据集](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+原始数据和训练资源分布在四个目录中，共 62,496 个文件，合计 115.2 GB，可从 Hugging Face 或 Google Drive 下载。从 Hugging Face 下载全部目录时，还会下载两套微调后的推理权重（18.96 GB）。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face 数据集](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
@@ -89,7 +89,7 @@ LocoMan/
 │   └── eval_tasks_six_categories/ # 测试场景
 ├── mujoco/                        # 机器人与场景资产
 ├── sonic/                         # SONIC 控制器及许可证
-├── models/                        # GR00T 和 WB-WAM 训练权重
+├── models/                        # GR00T 和 WB-WAM 的训练与推理权重
 ├── train/                         # 训练启动脚本与源码
 ├── eval/                          # 策略推理、评分、回放与可视化
 └── setup_env.sh
@@ -167,13 +167,20 @@ train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/downloa
 ## 策略推理与评测
 
 两个启动脚本默认使用全部可见 GPU，均支持通过 `CUDA_VISIBLE_DEVICES` 指定可用设备。
-运行全量评测时，将对应命令的示例路径替换为自己的微调 checkpoint。如果向 WB-WAM 传入训练状态目录，请在原训练输出目录下保留同一步数的 `checkpoints/weights/` 权重，以及 `config.yaml` 和 `dataset_stats.json`。
+本次提供 GR00T N1.7 第 70,000 步和 WB-WAM 第 15,000 步的微调权重。如果已经下载原始资源，可在仓库根目录按需运行对应命令，补齐所需策略。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/gr00t/checkpoint-70000/*'
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
+```
+
+运行全量评测时，GR00T 传入权重目录，WB-WAM 传入 `.pt` 文件，并将对应的 `config.yaml` 和 `dataset_stats.json` 保留在该文件旁。也可以传入自己的微调 checkpoint。如果向 WB-WAM 传入训练状态目录，请在原训练输出目录下保留同一步数的 `checkpoints/weights/` 权重，以及 `config.yaml` 和 `dataset_stats.json`。
 
 ```bash
 bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --checkpoint "/path/to/gr00t/checkpoint-<step>"
+  --checkpoint models/gr00t/checkpoint-70000
 bash eval/sync_eval_mujoco_wbwam/run.sh all \
-  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
+  --checkpoint models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/step_015000.pt
 ```
 
 要先试跑一个场景，可在任一命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
