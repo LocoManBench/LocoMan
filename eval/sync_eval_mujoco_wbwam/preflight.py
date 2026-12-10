@@ -10,23 +10,29 @@ import traceback
 
 from .batch import plan
 from .deployment import hashes, source_paths, configure_training_camera
-from .progress import checker_for, sonic11_checker
+from .progress import checker_for
+from eval.sync_eval_mujoco_gr00t.scoring import checker_for as groot_checker
+from eval.sync_eval_mujoco.physics import integer_steps
 from eval.sync_eval_mujoco.recording import write_json
+from eval.sync_eval_mujoco.run import episode_physics, warmup
+from eval.sync_eval_mujoco.sonic import SonicController
 
 
 def check(item):
-    import mujoco
     import numpy as np
-    variant, name, scene, profile = item
+    args, scene = item
+    variant, name = args.variant, args.task_name
     try:
-        model = mujoco.MjModel.from_xml_path(scene)
-        data = mujoco.MjData(model)
-        mujoco.mj_forward(model, data)
+        sonic = SonicController.for_evaluation(args)
+        physics = episode_physics(scene, sonic, args)
+        model, data = physics.model, physics.data
+        steps = integer_steps(args.settle_seconds, args.control_dt, "settle-seconds")
+        stance = warmup(physics, sonic, args, steps)
         saved = data.qpos.copy()
-        camera = configure_training_camera(model, data, Path(scene), profile=profile)
+        camera = configure_training_camera(model, data, Path(scene), profile=args.training_profile)
         assert np.array_equal(saved, data.qpos)
         checker = checker_for(variant, name)(model)
-        baseline = sonic11_checker(name)(model)
+        baseline = groot_checker(name)(model)
         initial = checker.evaluate(data, 0.)
         reference = baseline.evaluate(data, 0.)
         assert initial["success"] == reference["success"], "Full goal differs from current GR00T criteria"
@@ -38,7 +44,7 @@ def check(item):
         return dict(variant=variant, task=name, scene=scene, passed=True,
                     initial_goal_satisfied=initial["success"],
                     initial_progress_score=initial["score"],
-                    atomic_steps=initial["total_atomic_steps"], camera=camera)
+                    atomic_steps=initial["total_atomic_steps"], camera=camera, warmup_steps=steps, **stance)
     except Exception:
         return dict(variant=variant, task=name, scene=scene, passed=False, error=traceback.format_exc())
 
@@ -59,7 +65,7 @@ def main(argv=None, *, variant="sonic_1_1"):
             planned.append(dict(variant=variant, task=task.task_name, prompt=task.language,
                                 timeout=task.timeout, scenes=list(map(str, scenes))))
             for scene in scenes if args.all_scenes else scenes[:1]:
-                jobs.append((variant, task.task_name, str(scene), task.training_profile))
+                jobs.append((task, str(scene)))
     results = []
     source_sha256 = hashes(source_paths())
     args.output.parent.mkdir(parents=True, exist_ok=True)

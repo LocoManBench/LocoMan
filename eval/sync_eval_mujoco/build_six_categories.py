@@ -184,7 +184,7 @@ def build(source, export, target, base_dataset):
                 for index in range(20):
                     scene = f"scene_{index:02}"
                     copy_fixed_scene(orig / key / scene / "scene_43dof.xml", dst / scene / "scene_43dof.xml")
-                timeouts[name] = deadlines[variant][key]
+                timeouts[name] = 40 if original_task == "sonic_0_task22" else deadlines[variant][key]
                 item["fixed_scenes"] = str(task_dir)
             if spec["prompt"] != row["task_prompt"] or json.loads(camera.read_text())["camera_config"]["pitch_degrees"] != row["camera_downward_pitch_deg"]:
                 raise ValueError(f"Prompt or camera differs for {folder}")

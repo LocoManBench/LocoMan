@@ -1,7 +1,9 @@
 """MuJoCo physics advanced only by explicit SONIC control ticks."""
 import mujoco
 import numpy as np
+from scipy.spatial.transform import Rotation
 
+from .paths import dataset_standing_pose
 from .sonic import BODY_JOINTS, HAND_JOINTS, HAND_CLOSED
 
 
@@ -62,8 +64,35 @@ class Physics:
         if initial_pose == "standing":
             self.data.qpos[self.qadr[:29]] = parameters["default_angles"]
         mujoco.mj_forward(self.model, self.data)
+        if initial_pose == "dataset":
+            self.set_standing_pose(dataset_standing_pose()["settled"])
         self.state_spec = mujoco.mjtState.mjSTATE_INTEGRATION
         self.state_size = mujoco.mj_stateSize(self.model, self.state_spec)
+
+    def set_standing_pose(self, pose):
+        root = self.data.qpos[self.root_q:self.root_q+7]
+        yaw = Rotation.from_quat(root[3:], scalar_first=True).as_euler("xyz")[2]
+        root[2] = self.data.geom("floor").xpos[2] + pose["height_m"]
+        root[3:] = Rotation.from_euler("xyz", [*pose["roll_pitch_rad"], yaw]).as_quat(scalar_first=True)
+        self.data.qpos[self.qadr] = [pose["joints"][name] for name in BODY_JOINTS + HAND_JOINTS]
+        mujoco.mj_forward(self.model, self.data)
+
+    def feet_on_floor(self):
+        floor = self.model.geom("floor").id
+        feet = [self.model.body(f"{side}_ankle_roll_link").id for side in ("left", "right")]
+        supported = set()
+        for c in self.data.contact:
+            if c.efc_address >= 0 and floor in (c.geom1, c.geom2):
+                other = c.geom2 if c.geom1 == floor else c.geom1
+                supported.add(self.model.geom_bodyid[other])
+        return [foot in supported for foot in feet]
+
+    def standing_step(self, sonic):
+        state = self.state()
+        target, raw, obs = sonic.action(sonic.initial_token, state["body_q"], state["body_dq"],
+                                        state["angular_velocity"], state["gravity"])
+        self.step(target, sonic.initial_hands)
+        return raw, obs
 
     def state(self):
         d = self.data

@@ -16,12 +16,12 @@ from functools import partial
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, VIDEO_FPS, configure_training_camera, resolve_scenes
 from eval.sync_eval_mujoco.paths import checkpoint_path, DEFAULT_EVAL_ROOT, POLICY_DIR
 from eval.sync_eval_mujoco.task_ids import source_task_id, task_index
-from .task_goals import checker_for
+from .scoring import checker_for
 from .policy import ObservationBuilder, RemotePolicy, StandingPolicy
 from .server import ManagedServer
 from eval.sync_eval_mujoco.runtime import rendering_info
-from eval.sync_eval_mujoco.metrics import build_summary, format_summary, save_summary
-from eval.sync_eval_mujoco.paths import PARAMETERS
+from eval.sync_eval_mujoco.report import build_summary, format_summary, save_task_report
+from eval.sync_eval_mujoco.paths import PARAMETERS, STANDING_POSE
 from eval.sync_eval_mujoco.physics import integer_steps
 from eval.sync_eval_mujoco.recording import write_json
 from eval.sync_eval_mujoco.run import episode
@@ -49,9 +49,10 @@ def argument_parser():
     cadence.add_argument("--inference-hz", type=float, help="Queries per simulation second, 50/N Hz")
     parser.add_argument("--timeout", "--duration", type=float, default=None,
                         help="Per-scene simulation seconds after warmup; excludes inference and video rendering")
-    parser.add_argument("--settle-seconds", type=float, default=.4)
+    parser.add_argument("--settle-seconds", type=float, default=.4,
+                        help="Seconds of SONIC standing control before the first observation (default: 0.4)")
     parser.add_argument("--physics-dt", type=float, help="In-memory override; source XML unchanged")
-    parser.add_argument("--initial-pose", choices=["standing", "xml"], default="xml")
+    parser.add_argument("--initial-pose", choices=["dataset", "standing", "xml"], default="dataset")
     parser.add_argument("--policy-dir", type=Path, default=POLICY_DIR)
     parser.add_argument("--parameters", type=Path, default=PARAMETERS)
     parser.add_argument("--initial-token", type=Path)
@@ -170,14 +171,15 @@ def main(argv=None, *, shared_runtime=None):
           f"Prompt ({args.prompt_source}): {args.language}\n"
           f"GR00T every {args.execute_seconds:g} simulation seconds; timeout {args.timeout:g}s/scene", flush=True)
     checker_sources = [*sorted((ROOT / "eval/sync_eval_mujoco/tasks").glob("*.py")),
-                       PACKAGE / "task_goals.py", PACKAGE / "relaxed_goals.py", PACKAGE / "asset_regions.py"]
+                       PACKAGE / "task_goals.py", PACKAGE / "relaxed_goals.py", PACKAGE / "asset_regions.py",
+                       PACKAGE / "scoring.py", ROOT / "eval/sync_eval_mujoco/progress.py"]
     config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
     config.update(policy="gr00t_n17_sonic", rtc_enabled=False, inference_advances_physics=False, headless=True, rendering=rendering_info(), task_directory=str(directory),
                   scenes=[str(path) for path in scenes], selected_episodes=len(scenes),
                   success_checker=f"task_goals.{source_task_id(name)}",
                   automatic_scoring=True,
                   source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest()
-                                 for p in [*scenes, args.annotations_file, *checker_sources,
+                                 for p in [*scenes, args.annotations_file, *checker_sources, STANDING_POSE,
                                            Path(args.training_profile["camera_file"]), Path(args.timeout_config_file),
                                            ROOT / "eval/sync_eval_mujoco/dataset.py", ROOT / "eval/sync_eval_mujoco/task_ids.py",
                                            PACKAGE / "serve.py",
@@ -185,11 +187,12 @@ def main(argv=None, *, shared_runtime=None):
                   checkpoint_verified_by_launch=False)
     write_json(output / "config.json", config)
     results = []
-    save_summary(output, build_summary(results, len(scenes), smoke_test=args.smoke_test))
+    report = partial(save_task_report, output, args=args, model="GR00T + sonic_1_1")
+    report(build_summary(results, len(scenes), smoke_test=args.smoke_test))
     server = policy = None
     try:
         sonic = (shared_runtime[0] if shared_runtime is not None else
-                 SonicController(args.policy_dir, args.parameters, args.onnx_threads, args.initial_token))
+                 SonicController.for_evaluation(args))
         write_json(output / "sonic.json", sonic.metadata())
         builder = ObservationBuilder(args.language, args.camera_key)
         checker_type = checker_for(name)
@@ -228,7 +231,7 @@ def main(argv=None, *, shared_runtime=None):
             write_json(output / scene_id / "result.json", result)
             results.append(result)
             summary = build_summary(results, len(scenes), smoke_test=args.smoke_test)
-            save_summary(output, summary)
+            report(summary)
             print(f"  RESULT {result['status']}: {result['reason']}", flush=True)
             if (result["status"] == "error" or "video_error" in result) and not args.continue_on_error:
                 print(format_summary(summary), flush=True)

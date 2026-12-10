@@ -96,8 +96,7 @@ PROCESS_ONLY = (AirborneThrow, AtStart, Pushed, Removed, NotYet)
 def relax_definitions(final, stages):
     """Reuse catalog geometry while discarding procedural prerequisites.
 
-    Stages remain available as milestone descriptions (not success gates).
-    Task38 reads its drawer/bottle milestones from these definitions.
+    The long-horizon checker selects the predicates for each prompt subtask.
     """
     memo = {}
 

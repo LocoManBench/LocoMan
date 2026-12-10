@@ -1,8 +1,29 @@
 """Aggregate ordered atomic progress separately from binary success."""
 import math
 
+from eval.sync_eval_mujoco.progress import checker_for as atomic_checker, observed_checker
+
 SCORE_FIELDS = ("scored_trials", "mean_score", "max_score", "mean_completion",
                 "step_1_rate", "step_2_rate", "step_3_rate")
+
+
+def checker_for(task):
+    """Expose the shared normalized criteria in GR00T's saved integer-step format."""
+    class Counted(observed_checker(atomic_checker("sonic_1_1", task))):
+        def evaluate(self, data, elapsed):
+            result = super().evaluate(data, elapsed)
+            completed, total = result["completed_atomic_steps"], result["total_atomic_steps"]
+            if "step_results" not in result:
+                # The original SONIC 0 criteria keep times in the stage history.
+                times = [s["elapsed"] for s in result.get("stage_history", [])] + [result.get("completion_elapsed")]
+                result["step_results"] = [
+                    dict(atom, step=i+1, elapsed=atom["elapsed"] if "elapsed" in atom
+                         else times[i] if atom["completed"] else None)
+                    for i, atom in enumerate(result["atomic_steps"])]
+            result.update(normalized_score=result["score"], score=completed, max_score=total,
+                          completed_steps=completed, total_steps=total)
+            return result
+    return Counted
 
 
 def validate_progress(criteria):

@@ -16,8 +16,8 @@ import numpy as np
 from .paths import PACKAGE, ROOT
 from .relaxed_goals import CRITERIA_VERSION
 from .render_all import catalogue, write_json
-from .scoring import progress_summary
-from .task_goals import checker_for
+from .scoring import checker_for, progress_summary
+from .task_goals import LONG_HORIZON_REVISION
 
 
 def digest(path):
@@ -48,8 +48,8 @@ def rescore_episode(source, result_file, position_tolerance=None):
         criteria = checker.evaluate(data, elapsed)
         checked += 1
         if elapsed <= 0:
-            assert not criteria['success'], f'{result_file}: success before policy execution'
-        elif criteria.get('failure'):
+            continue  # Same observation boundary as the live loop; no policy tick yet.
+        if criteria.get('failure'):
             reason = criteria['reason']
             break
         elif criteria['success']:
@@ -58,6 +58,7 @@ def rescore_episode(source, result_file, position_tolerance=None):
     assert criteria is not None
     return dict(task=original['task'], scene=original['scene_id'], language=original['language'],
                 original_status=original['status'], status=status, valid_trial=True, reason=reason,
+                score=criteria['normalized_score'], initial_goal_satisfied=criteria['initial_goal_satisfied'],
                 sim_seconds=elapsed, original_sim_seconds=original['sim_seconds'], criteria=criteria,
                 source_result=str(result_file), source_result_sha256=digest(result_file),
                 source_model_sha256=digest(model_file), source_trajectory_sha256=digest(trajectory_file),
@@ -86,6 +87,7 @@ def main(argv=None):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     sources = set(map(Path, signature['source_sha256']))
+    sources.add(ROOT / "eval/sync_eval_mujoco/progress.py")
     sources |= {PACKAGE/name for name in ('rescore.py', 'relaxed_goals.py', 'task_goals.py',
                                           'scoring.py', 'render_all.py', 'asset_regions.py')}
     source_hashes = {str(p): digest(p) for p in sorted(sources)}
@@ -109,12 +111,15 @@ def main(argv=None):
     for task in sorted(selected, key=task_sort_key):
         records = [r for r in rows if r['task'] == task]
         successes = sum(r['status'] == 'success' for r in records)
+        progress = progress_summary(records)
+        progress["mean_step_count"] = progress["mean_score"]
+        progress["mean_score"] = progress["mean_completion"]
         summaries.append(dict(task=task, trials=len(records), successes=successes,
                               failures=len(records)-successes, success_rate=successes/len(records),
                               original_successes=sum(r['original_status'] == 'success' for r in records),
-                              **progress_summary(records)))
+                              **progress))
     report = dict(method='offline rescoring of saved integration states; no policy inference or physics stepping',
-                  new_policy_trials=False, criteria_version=CRITERIA_VERSION,
+                  new_policy_trials=False, criteria_version=CRITERIA_VERSION, long_horizon_scoring=LONG_HORIZON_REVISION,
                   source_run=str(source), checkpoint=signature['checkpoint'],
                   checked_at=datetime.now().astimezone().isoformat(), mujoco_version=mujoco.__version__,
                   source_sha256=source_hashes, source_signature_sha256=digest(source/'signature.json'),

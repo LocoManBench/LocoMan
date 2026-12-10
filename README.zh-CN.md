@@ -31,6 +31,14 @@
 
 - **2026 年 12 月** — 发布了**六个类别共 36 个任务**的原始演示轨迹和 LeRobot 格式的 MuJoCo 第一视角观测，并提供各评测场景的任务成功判定脚本。[下载本次发布的数据](#数据下载与目录结构)
 
+## 待办清单
+
+- ☐ 5. 发布在 Isaac Sim 中渲染的全部数据及配套评测代码。
+- ☐ 4. 发布 36 个任务的 Isaac Sim 数据。
+- ☐ 3. 发布全部 121 个任务的数据，以及其中 36 个任务的 Isaac Sim 评测代码。
+- ✅ 2. 发布 26 个 MuJoCo 任务的策略检查点。
+- ✅ 1. 发布 36 个任务的数据及对应的 MuJoCo 评测代码。
+
 ## 项目简介
 
 LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-mani的Dataset和BenchMark，总共涵盖了121个任务，按照对身体运动要求被分成了六大类。本仓库目前提供：
@@ -154,7 +162,15 @@ bash eval/sync_eval_mujoco_wbwam/run.sh all \
   --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
 ```
 
-要先试跑一个场景，可在任一命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。每次评测会将逐场轨迹和汇总表 `summary.csv` 写入相应评测器的 `results/` 目录。将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
+要先试跑一个场景，可在任一命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
+
+站姿参数随仓库提供。要从原始示范重新标定，可在仓库根目录运行 `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <六类任务目录>`。
+
+批量评测会在对应评测器的 `results/all/<权重名>_<时间戳>/` 下持续更新 `report.md`、`summary.csv` 和 `summary.json`。长程任务单场得分等于按顺序完成的子任务数除以子任务总数。每个子任务等权，已获得的分数保留，全部完成计为完整成功。每场的 `result.json` 记录子任务名称及完成时刻。
+
+全身协调 Task2 的时限为 40 秒，从预热结束后开始计时。沙漏进入最下层抽屉得 0.5 分。沙漏仍在抽屉内，且抽屉距完全闭合位置不超过 10 厘米（含 10 厘米）时，得 1 分。判定只读取沙漏和抽屉的位置。
+
+将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
 
 ```bash
 bash eval/visualize.sh /path/to/saved/episode

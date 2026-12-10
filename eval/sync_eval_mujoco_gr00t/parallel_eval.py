@@ -5,11 +5,9 @@ per-scene RNG streams, bounded retries and resumable, atomic CSV/JSON reports.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import copy
-import csv
 from datetime import datetime
 from functools import partial
 import hashlib
-import io
 import json
 import multiprocessing as mp
 import os
@@ -26,16 +24,17 @@ from .checkpoint import prepare
 from .paths import PACKAGE, ROOT
 from .policy import ObservationBuilder, RemotePolicy, StandingPolicy
 from .server import ManagedServer
-from .scoring import SCORE_FIELDS, progress_summary
+from .scoring import checker_for, progress_summary
+from .task_goals import LONG_HORIZON_REVISION
 from .relaxed_goals import CRITERIA_VERSION
-from .task_goals import checker_for
 from eval.sync_eval_mujoco.dataset import configure_training_camera, resolve_scenes, profiles
 from eval.sync_eval_mujoco.gpus import select_gpus
-from eval.sync_eval_mujoco.paths import dataset_file
+from eval.sync_eval_mujoco.paths import STANDING_POSE, dataset_file
 from eval.sync_eval_mujoco.task_ids import resolve_task, task_index, task_sort_key
-from eval.sync_eval_mujoco.metrics import build_summary, save_summary
+from eval.sync_eval_mujoco.report import batch_directory, build_summary, save_summary, write_report
 from eval.sync_eval_mujoco.recording import write_json
-from eval.sync_eval_mujoco.run import episode
+from eval.sync_eval_mujoco.physics import integer_steps
+from eval.sync_eval_mujoco.run import episode, episode_physics, warmup
 from eval.sync_eval_mujoco.sonic import SonicController
 
 
@@ -52,8 +51,7 @@ def plan(argv=None):
     parser.add_argument("--preflight-only", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--videos", action="store_true", help="Render all videos after each trial (slow)")
-    parser.set_defaults(task=None, episodes=20,
-                        initial_pose="xml", settle_seconds=.4, onnx_threads=1, no_video=True,
+    parser.set_defaults(task=None, episodes=20, onnx_threads=1, no_video=True,
                         continue_on_error=True, startup_timeout=1200.,
                         success_hold=0., timeout=None)
     args = run.parse_args(argv, parser=parser, resolve_task=False)
@@ -90,21 +88,20 @@ def plan(argv=None):
     return args, tasks
 
 
-def preflight(tasks, output):
-    import mujoco
+def preflight(tasks, output, args):
+    sonic = SonicController.for_evaluation(args)
+    steps = integer_steps(args.settle_seconds, args.control_dt, "settle-seconds")
     rows = []
     for task in tasks:
         try:
-            model = mujoco.MjModel.from_xml_path(task["scenes"][0])
-            data = mujoco.MjData(model)
-            mujoco.mj_forward(model, data)
+            physics = episode_physics(task["scenes"][0], sonic, args)
+            model, data = physics.model, physics.data
             checker = checker_for(task["task"])(model)
+            stance = warmup(physics, sonic, args, steps)
             criteria = checker.evaluate(data, 0.)
-            if criteria["success"]:
-                raise ValueError("Initial state already satisfies success")
             camera = configure_training_camera(model, data, task["scenes"][0], profile=task["profile"])
             rows.append(dict(task=task["task"], ok=True, ngeom=model.ngeom, camera=camera,
-                             initial_criteria=criteria))
+                             initial_criteria=criteria, warmup_steps=steps, **stance))
         except Exception as error:
             rows.append(dict(task=task["task"], ok=False, error=str(error)))
         print(f"PREFLIGHT {task['task']}: {'OK' if rows[-1]['ok'] else rows[-1]['error']}", flush=True)
@@ -158,7 +155,7 @@ def worker(index, gpu, port, args, jobs, messages):
         raise TimeoutError("Episode wall-time watchdog expired")
     signal.signal(signal.SIGALRM, timed_out)
     try:
-        sonic = SonicController(args.policy_dir, args.parameters, args.onnx_threads, args.initial_token)
+        sonic = SonicController.for_evaluation(args)
         policy = (StandingPolicy(sonic.initial_token, 40) if args.smoke_test else
                   RemotePolicy("127.0.0.1", port, args.inference_timeout, args.exec_steps, args.checkpoint))
         write_json(output / "workers" / f"worker_{index:02d}_runtime.json", dict(
@@ -211,52 +208,30 @@ def worker(index, gpu, port, args, jobs, messages):
         log.close()
 
 
-FIELDS = ("task", "timeout_seconds", "planned", "completed", "successes", "failures",
-          "infrastructure_errors", "valid_trials", "success_rate", "success_rate_planned", "mean_success_seconds",
-          *SCORE_FIELDS)
+def save_report(output, tasks, results, *, args, finished=False):
+    def summarize(episodes, planned):
+        row = build_summary(episodes, planned, smoke_test=args.smoke_test)
+        row.pop("episodes")
+        steps = progress_summary([] if args.smoke_test else episodes)
+        row["mean_step_count"] = steps.pop("mean_score")
+        row.update(steps)
+        successes = [r["sim_seconds"] for r in episodes if r["valid_trial"] and r["status"] == "success"]
+        row["mean_success_seconds"] = sum(successes) / len(successes) if successes else None
+        return row
 
-
-def save_report(output, tasks, results, *, finished=False, smoke_test=False):
     rows = []
     for task in tasks:
         name = task["task"]
-        episodes = [r for (t, s), r in results.items() if t == name]
-        valid = [r for r in episodes if r.get("valid_trial") and not smoke_test]
-        successes = [r for r in valid if r["status"] == "success"]
-        planned = len(task["scenes"])
-        row = dict(task=name, timeout_seconds=task["timeout_seconds"], planned=planned, completed=len(episodes),
-            successes=len(successes), failures=sum(r["status"]=="fail" for r in valid),
-            infrastructure_errors=sum(r["status"]=="error" for r in episodes), valid_trials=len(valid),
-            success_rate=len(successes)/len(valid) if valid else None,
-            success_rate_planned=len(successes)/planned if not smoke_test else None,
-            mean_success_seconds=sum(r["sim_seconds"] for r in successes)/len(successes) if successes else None)
-        row.update(progress_summary(valid))
-        rows.append(row)
-    total = {key: sum(row[key] for row in rows) for key in
-             ("planned", "completed", "successes", "failures", "infrastructure_errors", "valid_trials")}
-    total.update(task="TOTAL", timeout_seconds=None, mean_success_seconds=None,
-                 success_rate=total["successes"]/total["valid_trials"] if total["valid_trials"] else None,
-                 success_rate_planned=total["successes"]/total["planned"] if not smoke_test else None)
-    total.update(progress_summary([] if smoke_test else results.values()))
-    complete = total["completed"] == total["planned"]
-    report = dict(finished=finished, batch_complete=complete, smoke_test=smoke_test, tasks=rows, total=total,
-                  denominator="success_rate = successes / valid_trials; success_rate_planned = successes / all planned trials",
-                  score_denominator="Milestone means use scored_trials only, excluding infrastructure errors. Completion is the mean of each trial's score/max_score; each step rate uses trials containing that step.",
-                  updated_at=datetime.now().isoformat())
+        episodes = [r for (t, _), r in results.items() if t == name]
+        rows.append(dict(task=name, timeout_seconds=task["timeout_seconds"], prompt=task["profile"]["prompt"],
+                         **summarize(episodes, len(task["scenes"]))))
+    total = dict(task="TOTAL", timeout_seconds=None,
+                 **summarize(list(results.values()), sum(r["planned"] for r in rows)))
+    report = dict(finished=finished, batch_complete=total["batch_complete"], smoke_test=args.smoke_test,
+                  tasks=rows, total=total, success_rate_denominator="valid model trials",
+                  score_definition=total["score_definition"], updated_at=datetime.now().isoformat())
     write_json(output / "summary.json", report)
-    buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=FIELDS)
-    writer.writeheader(); writer.writerows(rows+[total])
-    temporary = output / "summary.csv.tmp"
-    temporary.write_text(buffer.getvalue()); temporary.replace(output / "summary.csv")
-    lines = ["| 任务 | 超时(s) | 已完成 | 成功 | 失败 | 运行错误 | 成功率(有效场次) | 平均步骤分 | 步骤完成率 |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for r in rows+[total]:
-        rate = "—" if r["success_rate"] is None else f"{r['success_rate']:.1%}"
-        score = "—" if not r["scored_trials"] or r["max_score"] is None else f"{r['mean_score']:.2f}/{r['max_score']}"
-        completion = "—" if not r["scored_trials"] else f"{r['mean_completion']:.1%}"
-        lines.append(f"| {r['task']} | {r['timeout_seconds'] or '—'} | {r['completed']}/{r['planned']} | {r['successes']} | {r['failures']} | {r['infrastructure_errors']} | {rate} | {score} | {completion} |")
-    (output / "metrics.txt").write_text("\n".join(lines)+"\n")
+    write_report(output, rows, total, model="GR00T + sonic_1_1", args=args, finished=finished)
     return report
 
 
@@ -268,22 +243,27 @@ def main(argv=None):
                            checkpoint=str(args.checkpoint) if args.checkpoint is not None else None, planned=sum(len(t["scenes"]) for t in tasks), gpus=args.gpus,
                            workers=len(args.gpus)*args.workers_per_gpu, inference_hz=args.inference_hz), indent=2))
         return 0
-    args.output = (args.output or PACKAGE / "results/sonc11" / datetime.now().strftime("%Y%m%d_%H%M%S")).resolve()
+    args.output = (args.output or PACKAGE / "results/all" / batch_directory(args.checkpoint, args.smoke_test)).resolve()
     output = args.output
     output.mkdir(parents=True, exist_ok=args.resume)
+    print(f"Output: {output}", flush=True)
     (output / "workers").mkdir(exist_ok=True)
     sources = [PACKAGE/name for name in ("parallel_eval.py", "task_goals.py", "relaxed_goals.py", "asset_regions.py", "scoring.py",
                "assets.py", "serve.py", "server.py", "checkpoint.py", "policy.py", "run.py")]
-    sources += [ROOT/"eval/sync_eval_mujoco/dataset_timeouts.py", ROOT/"eval/sync_eval_mujoco/loop.py", ROOT/"eval/sync_eval_mujoco/run.py",
+    sources += [STANDING_POSE, ROOT/"eval/sync_eval_mujoco/progress.py", ROOT/"eval/sync_eval_mujoco/report.py", ROOT/"eval/sync_eval_mujoco/dataset_timeouts.py", ROOT/"eval/sync_eval_mujoco/loop.py", ROOT/"eval/sync_eval_mujoco/run.py",
                 ROOT/"eval/sync_eval_mujoco/physics.py", ROOT/"eval/sync_eval_mujoco/sonic.py", ROOT/"eval/sync_eval_mujoco/render.py",
                ROOT/"eval/sync_eval_mujoco/dataset.py", ROOT/"eval/sync_eval_mujoco/task_ids.py", args.eval_root / "task_profiles.json",
                 args.eval_root / "task_language_annotations.txt", *sorted((ROOT/"eval/sync_eval_mujoco/tasks").glob("*.py"))]
+    sources.append(args.parameters)
+    if args.initial_token:
+        sources.append(args.initial_token)
     if args.timeout_config_file:
         sources.append(Path(args.timeout_config_file))
     criteria_version = CRITERIA_VERSION
     signature = dict(checkpoint=str(args.checkpoint) if args.checkpoint is not None else None, inference_hz=args.inference_hz, initial_pose=args.initial_pose,
                      settle_seconds=args.settle_seconds, physics_dt=args.physics_dt, success_hold=args.success_hold,
-                     criteria_version=criteria_version, position_tolerance=args.position_tolerance,
+                     criteria_version=criteria_version, long_horizon_scoring=LONG_HORIZON_REVISION, smoke_test=args.smoke_test,
+                     position_tolerance=args.position_tolerance,
                      max_object_speed=args.max_object_speed,
                      seed=args.seed, tasks=tasks, source_sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources})
     if args.resume:
@@ -306,7 +286,7 @@ def main(argv=None):
                     results[task["task"], scene_id] = r
                     continue
             jobs_list.append(dict(task=task["task"], scene=scene, timeout_seconds=task["timeout_seconds"], profile=task["profile"]))
-    save_report(output, tasks, results, smoke_test=args.smoke_test)
+    save_report(output, tasks, results, args=args)
     servers, processes = [], []
     jobs = messages = None
     interrupted, error = False, None
@@ -318,7 +298,7 @@ def main(argv=None):
         if not assets["ready"]:
             raise RuntimeError("Invalid scene assets; see assets.json")
         snapshot_scene_inputs(all_scenes, output, resume=args.resume)
-        preflight(tasks, output)
+        preflight(tasks, output, args)
         if args.preflight_only:
             return 0
         if not args.smoke_test:
@@ -373,7 +353,7 @@ def main(argv=None):
                     worker_errors.append(message)
                     raise RuntimeError(f"Worker {index} failed: {message['error']}")
             if time.monotonic()-last_report >= 15:
-                report = save_report(output,tasks,results,smoke_test=args.smoke_test)
+                report = save_report(output,tasks,results,args=args)
                 write_json(output/"progress.json",dict(active_workers=current,worker_errors=worker_errors,total=report["total"]))
                 print(f"PROGRESS {len(results)}/{expected}; active={len(current)}; successes={report['total']['successes']}",flush=True)
                 last_report=time.monotonic()
@@ -403,8 +383,8 @@ def main(argv=None):
             if channel is not None:
                 channel.cancel_join_thread()
                 channel.close()
-        report=save_report(output,tasks,results,finished=not interrupted and error is None and not args.preflight_only,smoke_test=args.smoke_test)
-        print(f"Report: {output/'summary.csv'}; {report['total']}",flush=True)
+        report=save_report(output, tasks, results, args=args, finished=not interrupted and error is None and not args.preflight_only)
+        print(f"Report: {output/'report.md'}; {report['total']}",flush=True)
     return 130 if interrupted else 2 if error or report["total"]["infrastructure_errors"] else 0
 
 

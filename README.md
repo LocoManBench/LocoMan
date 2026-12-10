@@ -31,6 +31,14 @@
 
 - **December 2026** — We released data for **36 tasks across six categories**, including raw demonstration trajectories and first-person observations rendered in MuJoCo and packaged in LeRobot format. The accompanying scripts check task success in each evaluation scene. [Download the release](#download-and-directory-layout)
 
+## TO DO List
+
+- ☐ 5. Release all data rendered in Isaac Sim and the corresponding evaluation code.
+- ☐ 4. Release Isaac Sim data for 36 tasks.
+- ☐ 3. Release data for all 121 tasks and Isaac Sim evaluation code for 36 tasks.
+- ✅ 2. Release policy checkpoints for 26 MuJoCo tasks.
+- ✅ 1. Release data and MuJoCo evaluation code for 36 tasks.
+
 ## About
 
 LocoMan is a dataset and benchmark for studying how humanoid robots use whole-body motion to coordinate locomotion and manipulation. It groups 121 tasks into six categories according to the movements they require. This repository provides data and code for 36 of those tasks.
@@ -157,7 +165,15 @@ bash eval/sync_eval_mujoco_wbwam/run.sh all \
   --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
 ```
 
-To test a single scene first, append `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` to either command. Each run writes per-scene trajectories and a `summary.csv` under the corresponding evaluator's `results/` directory. Pass the saved episode directory containing `model.mjb` and `trajectory.npz` to export first-person, third-person and side-by-side videos using the evaluation environment.
+To test a single scene first, append `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` to either command. Both policies start from the mean of the densest group of standing first frames in the six-category demonstrations, calibrated under SONIC in MuJoCo. The reset preserves each scene's horizontal position and heading. Each trial runs 0.4 seconds of SONIC standing control before the first policy observation and the start of the task clock. Use `--initial-pose xml --settle-seconds 0` to reproduce a direct XML start.
+
+The calibrated stance ships with the evaluator. To regenerate it, run `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <six-category-demonstration-root>` from the repository root.
+
+Batch runs update `report.md`, `summary.csv` and `summary.json` in the evaluator's `results/all/<checkpoint>_<timestamp>/` directory. Each long-horizon trial scores the fraction of subtasks observed in instruction order. Every subtask has equal weight, earned credit persists, and completing every subtask counts as a full success. Each scene's `result.json` records subtask names and completion times.
+
+Whole-Body Coordination Task 2 allows 40 seconds after warmup. The hourglass entering the bottom drawer earns 0.5. When the drawer is within 10 cm of fully closed (inclusive) with the hourglass still inside, the score reaches 1.0. Scoring uses the positions of the hourglass and drawer.
+
+Pass the saved episode directory containing `model.mjb` and `trajectory.npz` to export first-person, third-person and side-by-side videos using the evaluation environment.
 
 ```bash
 bash eval/visualize.sh /path/to/saved/episode

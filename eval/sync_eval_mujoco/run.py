@@ -6,10 +6,33 @@ import traceback
 
 import mujoco
 
+from .paths import STANDING_POSE
 from .loop import run_loop
 from .physics import Physics, integer_steps
 from .recording import Trajectory, write_json
 from .render import Camera, replay
+
+
+def episode_physics(scene, sonic, args):
+    sonic.reset()
+    return Physics(scene, sonic.parameters, control_dt=args.control_dt, physics_dt=args.physics_dt,
+                   hand_update_dt=args.hand_update_dt, hand_delta=args.hand_delta, hand_kp=args.hand_kp,
+                   hand_kd=args.hand_kd, max_close_ratio=args.max_close_ratio, initial_pose=args.initial_pose)
+
+
+def warmup(physics, sonic, args, steps, trajectory=None):
+    for index in range(steps):
+        raw, obs = physics.standing_step(sonic)
+        if trajectory is not None:
+            trajectory.append(sonic.initial_token, sonic.initial_hands, raw, obs, -1, index)
+        if physics.fallen(args.fall_height):
+            raise RuntimeError("Robot fell during standing warmup; no valid trial started")
+    if args.initial_pose == "dataset":
+        supported = physics.feet_on_floor()
+        if steps and not all(supported):
+            raise RuntimeError("Dataset stance lacks two-foot support after SONIC warmup")
+        return dict(standing_pose_file=STANDING_POSE.name, feet_on_floor_after_warmup=supported)
+    return {}
 
 
 def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera_setup=None):
@@ -23,15 +46,11 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
     events = (output / "chunks.jsonl").open("w")
     interrupted = False
     try:
-        sonic.reset()
-        physics = Physics(scene, sonic.parameters, control_dt=args.control_dt, physics_dt=args.physics_dt,
-                          hand_update_dt=args.hand_update_dt, hand_delta=args.hand_delta,
-                          hand_kp=args.hand_kp, hand_kd=args.hand_kd, max_close_ratio=args.max_close_ratio,
-                          initial_pose=args.initial_pose)
+        physics = episode_physics(scene, sonic, args)
         warmup_steps = integer_steps(args.settle_seconds, args.control_dt, "settle-seconds")
         timeout_steps = integer_steps(args.timeout, args.control_dt, "timeout")
         fall_steps = max(1, math.ceil(args.fall_hold/args.control_dt))
-        result.update(control_dt=physics.control_dt, physics_dt=physics.dt,
+        result.update(initial_pose=args.initial_pose, control_dt=physics.control_dt, physics_dt=physics.dt,
                       physics_substeps=physics.substeps, warmup_steps=warmup_steps)
         if camera_setup is not None:
             result["camera"] = camera_setup(physics.model, physics.data, scene)
@@ -42,14 +61,7 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
             checker_options["position_tolerance"] = args.position_tolerance
         checker = checker_type(physics.model, **checker_options)
         camera = Camera(physics.model, args.camera_name, args.image_width, args.image_height)
-        for index in range(warmup_steps):
-            state = physics.state()
-            target, raw, obs = sonic.action(sonic.initial_token, state["body_q"], state["body_dq"],
-                                            state["angular_velocity"], state["gravity"])
-            physics.step(target, [0, 0])
-            trajectory.append(sonic.initial_token, [0, 0], raw, obs, -1, index)
-            if physics.fallen(args.fall_height):
-                raise RuntimeError("Robot fell during standing warmup; no valid trial started")
+        result.update(warmup(physics, sonic, args, warmup_steps, trajectory))
         print(f"  Ready: SONIC {1/physics.control_dt:g} Hz, physics {physics.dt:g}s, "
               f"{physics.substeps} physics steps/control step; VLA every {args.exec_steps} control steps", flush=True)
 
@@ -64,6 +76,12 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
                                log_every=getattr(args, "log_every", 1),
                                continue_after_success=getattr(args, "continue_after_success", False)))
         result["valid_trial"] = not args.smoke_test
+        criteria = result["criteria"]
+        result.update(score=criteria.get("normalized_score", criteria.get("score", float(criteria["success"]))),
+                      initial_goal_satisfied=criteria.get("initial_goal_satisfied", False),
+                      initial_progress_score=criteria.get("initial_progress_score", 0.),
+                      completed_atomic_steps=criteria.get("completed_atomic_steps"),
+                      total_atomic_steps=criteria.get("total_atomic_steps"))
     except KeyboardInterrupt:
         interrupted = True
         result.update(status="interrupted", reason="interrupted", valid_trial=False)

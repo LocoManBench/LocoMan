@@ -6,7 +6,6 @@ history and WebSocket connection. The coordinator alone writes the aggregate rep
 import argparse
 import copy
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
 import importlib
 import json
 import os
@@ -18,6 +17,7 @@ import time
 import traceback
 
 from eval.sync_eval_mujoco.recording import write_json
+from eval.sync_eval_mujoco.report import batch_directory
 from eval.sync_eval_mujoco.server import set_parent_death_signal
 
 
@@ -53,8 +53,7 @@ def worker(config_path):
         def evaluate(item):
             task_args = unpack(item)
             task_args.server_port = args.server_port
-            sonic = run.SonicController(task_args.policy_dir, task_args.parameters,
-                                        task_args.onnx_threads, task_args.initial_token)
+            sonic = run.SonicController.for_evaluation(task_args)
             host = "127.0.0.1" if args.server_host == "0.0.0.0" else args.server_host
             policy = (run.StandingPolicy(sonic.initial_token, 40) if task_args.smoke_test else
                       run.RemotePolicy(host, args.server_port, args.inference_timeout,
@@ -92,7 +91,7 @@ def execute(args, tasks, package):
         return 0
     paths = importlib.import_module(package + ".paths")
     from .metrics import parallel_report as reporter
-    output = (args.output or paths.PACKAGE / "results/all" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")).resolve()
+    output = (args.output or paths.PACKAGE / "results/all" / batch_directory(args.checkpoint, args.smoke_test)).resolve()
     output.mkdir(parents=True, exist_ok=False)
     print(f"Output: {output}", flush=True)
     write_json(output / "config.json", dict(arguments=pack(args), package=package,
@@ -171,7 +170,7 @@ def execute(args, tasks, package):
                 p.wait()
         total = reporter(output, tasks, finished=code != 130, worker_errors=errors)
         print((output / "metrics.txt").read_text(), flush=True)
-        print(f"Report: {output / 'summary.csv'}", flush=True)
+        print(f"Report: {output / 'report.md'}", flush=True)
     return code
 
 

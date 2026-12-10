@@ -16,8 +16,10 @@ from eval.sync_eval_mujoco.task_ids import normalize_task, resolve_task, task_in
 from eval.sync_eval_mujoco.validate_sonic_0 import scene_list
 from eval.sync_eval_mujoco_gr00t.parallel_eval import plan as groot_plan
 from eval.sync_eval_mujoco_gr00t.policy import ObservationBuilder as GrootObservation
+from eval.sync_eval_mujoco_gr00t.run import parse_args as groot_args_for_run
 from eval.sync_eval_mujoco_wbwam.batch import plan as wbwam_plan
 from eval.sync_eval_mujoco_wbwam.policy import ObservationBuilder
+from eval.sync_eval_mujoco_wbwam.run import parse_args as wbwam_args_for_run
 from eval.sync_eval_mujoco_wbwam.protocol import wire_observation, validate_action
 
 
@@ -59,6 +61,41 @@ def test_managed_evaluation_requires_checkpoint(model):
         run.parse_args([], parser=parser)
     assert error.value.code == 2
     assert run.parse_args(["--smoke-test"], parser=parser).checkpoint is None
+
+
+@pytest.mark.parametrize(("single", "batch"), [(groot_args_for_run, groot_plan), (wbwam_args_for_run, wbwam_plan)])
+def test_dataset_stance_and_warmup_defaults(single, batch):
+    for args in (single(["--smoke-test"]), batch(["--dry-run", "--tasks", "Upper-Body-Manipulation/task2"])[0]):
+        assert args.initial_pose == "dataset"
+        assert args.settle_seconds == .4
+    legacy = single(["--smoke-test", "--initial-pose", "xml", "--settle-seconds", "0"])
+    assert legacy.initial_pose == "xml" and legacy.settle_seconds == 0.
+
+
+def test_dataset_stance_preserves_layout_and_warms_up_under_sonic():
+    import mujoco
+    from scipy.spatial.transform import Rotation
+    from eval.sync_eval_mujoco.paths import dataset_standing_pose
+    from eval.sync_eval_mujoco.run import episode_physics, warmup
+    from eval.sync_eval_mujoco.sonic import BODY_JOINTS, SonicController
+
+    args = groot_args_for_run(["--smoke-test"])
+    scene = task_directory(DEFAULT_EVAL_ROOT, args.task) / "scene_00/scene_43dof.xml"
+    sonic = SonicController.for_evaluation(args)
+    physics = episode_physics(scene, sonic, args)
+    original = mujoco.MjData(physics.model).qpos.copy()
+    root = physics.root_q
+    changed = np.r_[physics.qadr, root+2:root+7]
+    np.testing.assert_array_equal(np.delete(physics.data.qpos, changed), np.delete(original, changed))
+    def yaw(qpos):
+        return Rotation.from_quat(qpos[root+3:root+7], scalar_first=True).as_euler("xyz")[2]
+    assert yaw(original) == pytest.approx(yaw(physics.data.qpos))
+    pose = dataset_standing_pose()["settled"]
+    np.testing.assert_allclose(physics.state()["body_q"], [pose["joints"][n] for n in BODY_JOINTS])
+    result = warmup(physics, sonic, args, 20)
+    assert result["feet_on_floor_after_warmup"] == [True, True]
+    assert physics.control_steps == 20 and physics.data.time == pytest.approx(.4)
+    assert np.linalg.norm(physics.state()["body_dq"]) > 0
 
 
 def test_both_plans_use_all_annotated_scenes_and_deadlines():
@@ -122,6 +159,49 @@ def test_sonic0_steps_match_between_policies_with_sonic11_controller():
         assert gr["success"] == wb["success"] == (steps == 2)
 
 
+def test_batch_reports_average_trial_fractions_and_exclude_errors(tmp_path):
+    from types import SimpleNamespace
+    from eval.sync_eval_mujoco_gr00t.parallel_eval import save_report
+    from eval.sync_eval_mujoco_wbwam.metrics import parallel_report
+
+    groot, wbwam = tmp_path / "groot", tmp_path / "wbwam"
+    groot.mkdir()
+    args = SimpleNamespace(smoke_test=False, checkpoint="test", eval_root=DEFAULT_EVAL_ROOT,
+                           inference_hz=5., initial_pose="dataset", settle_seconds=.4)
+    tasks, wb_tasks, results = [], [], {}
+    for task, total, counts in [("Long-Horizon-Execution/task6", 2, [1, 0, None]),
+                                ("Long-Horizon-Execution/task5", 3, [3])]:
+        scenes = []
+        for i, count in enumerate(counts):
+            scene_id = f"scene_{i:02}"
+            scenes.append(Path(task) / scene_id / "scene.xml")
+            record = dict(status="error", valid_trial=False)
+            if count is not None:
+                steps = [dict(step=j+1, completed=j < count, elapsed=j+1 if j < count else None)
+                         for j in range(total)]
+                record = dict(status="success" if count == total else "fail", valid_trial=True,
+                              control_steps=200, sim_seconds=4., score=count/total,
+                              criteria=dict(score=count, max_score=total, completed_steps=count, total_steps=total,
+                                            normalized_score=count/total, step_results=steps))
+            results[task, scene_id] = record
+            directory = wbwam / task / scene_id
+            directory.mkdir(parents=True)
+            (directory / "result.json").write_text(json.dumps(record))
+        tasks.append(dict(task=task, scenes=scenes, timeout_seconds=10, profile=dict(prompt=task)))
+        wb_tasks.append((SimpleNamespace(**vars(args), task_name=task, timeout=10, language=task,
+                                         variant="sonic_1_1"), scenes))
+    save_report(groot, tasks, results, args=args, finished=True)
+    parallel_report(wbwam, wb_tasks, finished=True)
+    tables = []
+    for directory in (groot, wbwam):
+        total = json.loads((directory / "summary.json").read_text())["total"]
+        assert total["mean_score"] == .5 and total["partial_trials"] == 1
+        assert total["valid_trials"] == 3 and total["infrastructure_errors"] == 1
+        assert total["success_rate"] == 1/3
+        tables.append([line for line in (directory / "report.md").read_text().splitlines() if line.startswith("|")])
+    assert tables[0] == tables[1]
+
+
 @pytest.mark.parametrize(("mask", "expected"), [
     (None, list(range(8))), ("6,2", [6, 2]), ("GPU-test7,GPU-test4", [7, 4]), ("", []),
 ])
@@ -147,6 +227,7 @@ def test_sonic_0_catalog_preserves_variant_specific_prompts_and_deadlines():
     assert annotations["Lower-Body-Control/task1"] == "Push the door open."
     assert annotations["Upper-Body-Manipulation/task1"] != annotations["Postural-Adaptation/task3"]
     assert deadlines["Upper-Body-Manipulation/task1"] == 20 and deadlines["Postural-Adaptation/task3"] == 18
+    assert deadlines["Whole-Body-Coordination/task2"] == 40
 
 
 @pytest.mark.parametrize("plan", [groot_plan, wbwam_plan])

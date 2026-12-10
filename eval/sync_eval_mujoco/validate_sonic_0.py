@@ -55,7 +55,7 @@ def check_scene(scene, *, root=DEFAULT_EVAL_ROOT):
         for predicate in stage:
             _, details = predicate.evaluate(data, 0.)
             json.dumps(details, allow_nan=False)
-    return dict(task=task, scene=scene.parent.name, initial_score=result["score"],
+    return dict(task=task, scene=scene.parent.name, initial_score=result["score"], scoring_revision=result["scoring_revision"],
                 camera_sha256=camera["calibration_sha256"])
 
 

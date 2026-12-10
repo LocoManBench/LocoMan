@@ -14,6 +14,8 @@ from eval.sync_eval_mujoco_gr00t.task_goals import (
     SUPPORTED,
     PICKUP_STAND,
     CROSSING,
+    LONG_HORIZON,
+    BottleOutOfDrawer,
 )
 from eval.sync_eval_mujoco.tasks._primitives import (
     AirborneThrow,
@@ -206,7 +208,7 @@ def satisfy(model, data, predicate, elapsed=1.0):
         raise AssertionError(type(predicate))
 
 
-@pytest.mark.parametrize("task", sorted(LOCAL_TASKS & (SUPPORTED - PICKUP_STAND - CROSSING - {51, 98})))
+@pytest.mark.parametrize("task", sorted(LOCAL_TASKS & (SUPPORTED - PICKUP_STAND - CROSSING - LONG_HORIZON - {51, 98})))
 def test_every_manipulation_goal_can_be_completed_on_its_actual_asset(task):
     model = load_model(task)
     data = mujoco.MjData(model)
@@ -232,6 +234,52 @@ def test_every_manipulation_goal_can_be_completed_on_its_actual_asset(task):
     result = checker.evaluate(data, elapsed)
     assert result["success"], result
     assert result["success_frame_seconds"] == elapsed
+
+
+@pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])
+def test_long_horizon_scores_observed_prompt_subtasks_for_both_models(task, total):
+    from eval.sync_eval_mujoco_gr00t.scoring import checker_for as groot_checker, validate_progress
+    from eval.sync_eval_mujoco_wbwam.progress import checker_for as wbwam_checker
+
+    model = load_model(task)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    gr, wb = groot_checker(task)(model), wbwam_checker("sonic_1_1", task)(model)
+
+    def check(elapsed, count):
+        g, w = gr.evaluate(data, elapsed), wb.evaluate(data, elapsed)
+        assert validate_progress(g) == w["completed_atomic_steps"] == count
+        assert g["normalized_score"] == w["score"] == count / total
+        assert g["success"] == w["success"] == (count == total)
+
+    check(0., 0)
+    if task in (70, 71):
+        # Open the door/drawer so closing it can be observed later.
+        joint = gr.subtasks[-1][1][0]
+        data.qpos[joint.q] = joint.direction * joint.threshold * 2
+        mujoco.mj_forward(model, data)
+        check(.1, 0)
+    for i, (_, predicates) in enumerate(gr.subtasks, 1):
+        for p in predicates:
+            if isinstance(p, BottleOutOfDrawer):
+                relocate(model, data, p.bottle, np.array([0., 0., .4]))
+            else:
+                satisfy(model, data, p)
+        check(float(i), i)
+    data.qpos[:] = model.qpos0
+    mujoco.mj_forward(model, data)
+    check(10., total)
+
+
+def test_long_horizon_does_not_infer_drawer_opening_from_can_placement():
+    model, data, checker = scene(75)
+    satisfy(model, data, checker.final[0])
+    assert checker.evaluate(data, .1)["score"] == 0
+    satisfy(model, data, checker.stages[0][0])
+    # Keep the out-of-order object in the moving drawer.
+    satisfy(model, data, checker.final[0])
+    assert checker.evaluate(data, .2)["score"] == 1
+    assert checker.evaluate(data, .3)["score"] == 1
 
 
 @pytest.mark.parametrize("task", sorted(LOCAL_TASKS & PICKUP_STAND) + ["sonic_real_task1"])

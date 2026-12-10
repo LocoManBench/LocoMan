@@ -13,6 +13,26 @@ from eval.sync_eval_mujoco.task_ids import task_index, task_source
 from .scoring import SCORE_FIELDS, progress_summary, validate_progress
 
 
+def _score_matches(published, computed):
+    # Parallel results and the audit can sum the same fractions in different orders.
+    if isinstance(published, float) and isinstance(computed, float):
+        return math.isclose(published, computed, rel_tol=1e-12)
+    return published == computed
+
+
+def _summary_mismatches(saved, computed):
+    for field in SCORE_FIELDS:
+        # New reports publish the normalized mean as mean_score and retain
+        # GR00T's historical mean number of steps under mean_step_count.
+        expected = computed[field]
+        if field == "mean_score" and "mean_step_count" in saved:
+            if not _score_matches(saved["mean_step_count"], expected):
+                yield "mean_step_count"
+            expected = computed["mean_completion"]
+        if field in saved and not _score_matches(saved[field], expected):
+            yield field
+
+
 def audit(output, allow_incomplete=False):
     output = Path(output).resolve()
     signature = json.loads((output / "signature.json").read_text())
@@ -59,6 +79,10 @@ def audit(output, allow_incomplete=False):
                 if any(step["completed"] and step["elapsed"] > r["sim_seconds"] + 1e-7
                        for step in r["criteria"]["step_results"]):
                     errors.append(f"Milestone timestamp after trial end: {key}")
+                if signature.get("long_horizon_scoring") and r.get("score") != r["criteria"]["normalized_score"]:
+                    errors.append(f"Normalized episode score mismatch: {key}")
+            elif signature.get("long_horizon_scoring"):
+                errors.append(f"Missing atomic score: {key}")
             elif task_source(task["task"]) == ("sonic_1_1", 38) and any(Path(f).name == "scoring.py" for f in signature["source_sha256"]):
                 errors.append(f"Missing milestone score: {key}")
             if not math.isclose(r["sim_seconds"], r["control_steps"]*.02, abs_tol=1e-7):
@@ -70,6 +94,8 @@ def audit(output, allow_incomplete=False):
                 if not (attempt/name).is_file() or (attempt/name).stat().st_size == 0:
                     errors.append(f"Missing artifact: {key}/{name}")
             chunks = [json.loads(line) for line in (attempt/"chunks.jsonl").read_text().splitlines()]
+            if chunks and not math.isclose(chunks[0]["capture_sim_time"], signature["settle_seconds"], abs_tol=1e-7):
+                errors.append(f"First observation differs from configured warmup: {key}")
             if len(chunks) != r["chunks"]:
                 errors.append(f"Chunk count mismatch: {key}")
             next_step = 0
@@ -101,9 +127,8 @@ def audit(output, allow_incomplete=False):
                    timeout=task["timeout_seconds"], rate=counts["success"]/n)
         row.update(progress_summary(task_records))
         if check_published:
-            for field in SCORE_FIELDS:
-                if field in saved and saved[field] != row[field]:
-                    errors.append(f"Published milestone summary mismatch: {task['task']}, {field}")
+            for field in _summary_mismatches(saved, row):
+                errors.append(f"Published milestone summary mismatch: {task['task']}, {field}")
         rows.append(row)
     totals = {k:sum(r[k] for r in rows) for k in ["planned", "completed", "successes", "failures", "infrastructure_errors", "valid_trials"]}
     for k,v in totals.items():
@@ -111,9 +136,8 @@ def audit(output, allow_incomplete=False):
             errors.append(f"Published total mismatch: {k}")
     totals.update(progress_summary(records))
     if check_published:
-        for field in SCORE_FIELDS:
-            if field in summary["total"] and summary["total"][field] != totals[field]:
-                errors.append(f"Published milestone total mismatch: {field}")
+        for field in _summary_mismatches(summary["total"], totals):
+            errors.append(f"Published milestone total mismatch: {field}")
     seeds = [r["episode_seed"] for r in records]
     if len(seeds) != len(set(seeds)):
         errors.append("Duplicate episode random seed")
@@ -128,8 +152,11 @@ def audit(output, allow_incomplete=False):
         return name if hashlib.sha256(Path(name).read_bytes()).hexdigest() != metadata["sha256"] else None
     with ThreadPoolExecutor(max_workers=8) as pool:
         errors.extend(f"Scene input changed: {f}" for f in pool.map(check_input, inputs.items()) if f)
+    published_units = totals.copy()
+    if "mean_step_count" in summary["total"]:
+        published_units.update(mean_step_count=totals["mean_score"], mean_score=totals["mean_completion"])
     result = dict(passed=not errors, complete=totals["completed"]==totals["planned"],
-                  checked_at=datetime.now().astimezone().isoformat(), errors=errors, totals=totals,
+                  checked_at=datetime.now().astimezone().isoformat(), errors=errors, totals=published_units,
                   published_summary_checked=check_published,
                   gpus=dict(Counter(r["gpu"] for r in records)), unique_seeds=len(set(seeds)),
                   extra_attempts=sum(max(0,len(r.get("attempts",[]))-1) for r in records),

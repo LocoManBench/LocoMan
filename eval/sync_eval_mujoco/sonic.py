@@ -12,9 +12,10 @@ import re
 
 import numpy as np
 import onnxruntime as ort
+from scipy.spatial.transform import Rotation
 import yaml
 
-from .paths import PARAMETERS
+from .paths import PARAMETERS, dataset_standing_pose
 
 # Ordered dimensions match GetObservationRegistry() in g1_deploy_onnx_ref.cpp.
 ENCODER_FIELDS = {
@@ -102,7 +103,13 @@ def session(path, threads):
 
 
 class SonicController:
-    def __init__(self, policy_dir, parameters=PARAMETERS, threads=2, initial_token=None):
+    @classmethod
+    def for_evaluation(cls, args):
+        reference = dataset_standing_pose()["reference"] if args.initial_pose == "dataset" else None
+        return cls(args.policy_dir, args.parameters, args.onnx_threads, args.initial_token,
+                   standing_reference=reference)
+
+    def __init__(self, policy_dir, parameters=PARAMETERS, threads=2, initial_token=None, *, standing_reference=None):
         self.policy_dir = Path(policy_dir)
         self.parameters = load_parameters(parameters)
         self.config = yaml.safe_load((self.policy_dir / "observation_config.yaml").read_text())
@@ -114,15 +121,16 @@ class SonicController:
         if len(inputs) != 1 or inputs[0].shape != [1, 994] or outputs[0].shape != [1, 29]:
             raise ValueError("Expected SONIC decoder [1,994] → [1,29]")
         self.input_name, self.output_name = inputs[0].name, outputs[0].name
+        self.initial_hands = standing_reference["hand_close"] if standing_reference is not None else [0, 0]
         if initial_token is None:
-            self.initial_token = self.encode_standing(threads)
+            self.initial_token = self.encode_standing(threads, standing_reference)
         else:
             self.initial_token = np.asarray(np.load(initial_token, allow_pickle=False), dtype=np.float32)
         if self.initial_token.shape != (64,) or not np.isfinite(self.initial_token).all():
             raise ValueError("Initial token must be finite float32[64] (.npy)")
         self.reset()
 
-    def encode_standing(self, threads):
+    def encode_standing(self, threads, reference=None):
         config = self.config["encoder"]
         fields = [v["name"] for v in config["encoder_observations"] if v.get("enabled", True)]
         mode = next(v for v in config["encoder_modes"] if v["name"] == "g1")
@@ -130,9 +138,14 @@ class SonicController:
                 or set(mode["required_observations"]) != set(fields[:4])):
             raise ValueError("Standing encoder requires SONIC v1.1 G1 mode 0; supply --initial-token otherwise")
         p = self.parameters
+        joints = p["default_angles"]
+        orientation = np.eye(3)
+        if reference is not None:
+            joints = np.array([reference["joints"][name] for name in BODY_JOINTS])
+            orientation = Rotation.from_euler("xyz", [*reference["roll_pitch_rad"], 0.]).as_matrix()
         active = {fields[0]: np.zeros(4),
-                  fields[1]: np.tile(p["default_angles"][p["mujoco_to_isaaclab"]], 10),
-                  fields[2]: np.zeros(290), fields[3]: np.tile([1, 0, 0, 1, 0, 0], 10)}
+                  fields[1]: np.tile(joints[p["mujoco_to_isaaclab"]], 10),
+                  fields[2]: np.zeros(290), fields[3]: np.tile(orientation[:, :2].ravel(), 10)}
         obs = np.concatenate([active.get(f, np.zeros(ENCODER_FIELDS[f])) for f in fields]).astype(np.float32)[None]
         encoder = session(self.policy_dir / "model_encoder.onnx", threads)
         if encoder.get_inputs()[0].shape != list(obs.shape):

@@ -1,11 +1,19 @@
 """Paths for the supplied SONIC controller and benchmark."""
 from argparse import ArgumentTypeError
+from functools import lru_cache
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_EVAL_ROOT = ROOT / "data/eval_tasks_six_categories"
 POLICY_DIR = ROOT / "sonic/sonic_v1_1"
 PARAMETERS = POLICY_DIR.parent / "policy_parameters.hpp"
+STANDING_POSE = Path(__file__).with_name("standing_pose.json")
+
+
+@lru_cache(maxsize=1)
+def dataset_standing_pose():
+    return json.loads(STANDING_POSE.read_text())
 
 
 def checkpoint_path(value):

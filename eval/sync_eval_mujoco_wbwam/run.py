@@ -18,7 +18,7 @@ from .server import ManagedServer
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, VIDEO_FPS
 from eval.sync_eval_mujoco.runtime import rendering_info
 from .checkpoint import metadata_paths
-from .metrics import build_summary, format_summary, save_summary
+from eval.sync_eval_mujoco.report import build_summary, format_summary, save_task_report
 from eval.sync_eval_mujoco.sonic import SonicController
 from eval.sync_eval_mujoco.paths import checkpoint_path, PARAMETERS
 from eval.sync_eval_mujoco.task_ids import task_index
@@ -51,7 +51,7 @@ def argument_parser(variant="sonic_1_1"):
                         help="Optional smoke/debug override; defaults to the dataset's eval_timeouts.json")
     parser.add_argument("--settle-seconds", type=float, default=defaults["settle_seconds"])
     parser.add_argument("--physics-dt", type=float, help="In-memory override; source XML unchanged")
-    parser.add_argument("--initial-pose", choices=["standing", "xml"], default="xml")
+    parser.add_argument("--initial-pose", choices=["dataset", "standing", "xml"], default="dataset")
     parser.add_argument("--policy-dir", type=Path, default=defaults["policy_dir"])
     parser.add_argument("--parameters", type=Path, default=PARAMETERS)
     parser.add_argument("--initial-token", type=Path)
@@ -178,11 +178,12 @@ def main(argv=None, *, shared_runtime=None, variant="sonic_1_1"):
                                         *checkpoint_metadata]), checkpoint_verified_by_launch=False)
     write_json(output / "config.json", config)
     results = []
-    save_summary(output, build_summary(results, len(scenes), smoke_test=args.smoke_test))
+    report = partial(save_task_report, output, args=args, model=f"WBWAM + {args.variant}")
+    report(build_summary(results, len(scenes), smoke_test=args.smoke_test))
     server = policy = None
     try:
         sonic = (shared_runtime[0] if shared_runtime is not None else
-                 SonicController(args.policy_dir, args.parameters, args.onnx_threads, args.initial_token))
+                 SonicController.for_evaluation(args))
         write_json(output / "sonic.json", sonic.metadata())
         builder = ObservationBuilder(args.language, args.camera_key)
         checker_type = observed_checker(checker_for(args.variant, name))
@@ -214,21 +215,15 @@ def main(argv=None, *, shared_runtime=None, variant="sonic_1_1"):
             print(f"[{index}/{len(scenes)}] {name}/{scene_id}", flush=True)
             result = episode(scene, output / scene_id, args, sonic, policy, builder, checker_type,
                              camera_setup=partial(configure_training_camera, profile=args.training_profile))
-            criteria = result.get("criteria", {})
             result.update(policy="wbwam_g1_sonic", sonic_variant=args.variant, checkpoint=config["checkpoint"],
                           execute_seconds=args.execute_seconds, inference_hz=args.inference_hz,
                           timeout_seconds=args.timeout, headless=True, task=name, scene_id=scene_id,
-                          episode_seed=episode_seed, automatic_scoring=True, scoring_revision=config["scoring_revision"],
-                          initial_goal_satisfied=criteria.get("initial_goal_satisfied", False),
-                          initial_progress_score=criteria.get("initial_progress_score", 0.),
-                          score=float(criteria.get("score", result["status"] == "success")),
-                          completed_atomic_steps=criteria.get("completed_atomic_steps"),
-                          total_atomic_steps=criteria.get("total_atomic_steps"))
+                          episode_seed=episode_seed, automatic_scoring=True, scoring_revision=config["scoring_revision"])
             write_json(output / scene_id / "result.json", result)
             results.append(result)
             summary = build_summary(results, len(scenes), smoke_test=args.smoke_test)
-            save_summary(output, summary)
-            print(f"  RESULT {result['status']}: {result['reason']}; score={result['score']:g}", flush=True)
+            report(summary)
+            print(f"  RESULT {result['status']}: {result['reason']}; score={result.get('score')}", flush=True)
             if result["status"] == "error" and not args.continue_on_error:
                 return 2
         print(format_summary(summary), flush=True)

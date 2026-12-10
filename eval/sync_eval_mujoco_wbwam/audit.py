@@ -83,6 +83,9 @@ def audit(output):
                 require((score == 1) == (trial["status"] == "success"), f"{label}: full score / success mismatch")
                 events = [json.loads(line) for line in (directory / name / "chunks.jsonl").read_text().splitlines()]
                 require(bool(events), f"{label}: no model queries")
+                if events:
+                    require(math.isclose(events[0]["capture_sim_time"], value("settle_seconds"), abs_tol=1e-7),
+                            f"{label}: first observation differs from configured warmup")
                 for index, event in enumerate(events):
                     require(event["start_step"] == index * cadence and event["returned_horizon"] == 40
                             and event["requested_steps"] == cadence, f"{label}: invalid action prefix at query {index}")

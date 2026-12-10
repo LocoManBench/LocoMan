@@ -1,4 +1,4 @@
-"""Prompt-based Sonic 0 outcomes, without extra settling/release conditions."""
+"""SONIC 0 task outcomes and ordered physical events."""
 import numpy as np
 
 from ._geometry import StableCondition, relative_speeds
@@ -11,6 +11,7 @@ EVENT_TASKS = frozenset((3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19,
                          22, 24, 25, 26, 30, 33, 35, 36, 37, 38, 40, 45, 46, 47, 51))
 ATOMIC_STEPS = {
     16: ("open_microwave", "close_microwave"),
+    22: ("put_hourglass_in_bottom_drawer", "close_bottom_drawer"),
     25: ("open_upper_fridge", "put_bottle_in_fridge", "close_upper_fridge"),
     30: ("open_lower_fridge", "open_middle_drawer", "put_bottle_in_drawer",
          "close_middle_drawer", "close_lower_fridge"),
@@ -19,7 +20,11 @@ ATOMIC_STEPS = {
     47: ("put_cylinder_in_trash", "put_bottle_in_box"),
     51: ("lift_stool", "carry_stool"),
 }
-SCORING_REVISION = "sonic0_prompt_semantic_20261112"
+SCORING_REVISION = "sonic0_hourglass_drawer_outcome_20261210"
+
+
+def scoring_revision(task):
+    return SCORING_REVISION if task == 22 else "sonic0_prompt_semantic_20261112"
 
 
 class MeshBinRegion(Region):
@@ -270,8 +275,14 @@ def build_task(task, ctx):
     if task in (22, 24, 26):
         body = {22: "task_obj_0_045_sand_clock_1_body", 24: "task_obj_0_040_rack_0_body",
                 26: "task_obj_0_024_scanner_2_body"}[task]
-        return [put(body, region("workbench07_lower_drawer_body_coacd_collision_02",
-                                rim_geoms="workbench07_lower_drawer_body_coacd_collision_*"))], []
+        inside = put(body, region("workbench07_lower_drawer_body_coacd_collision_02",
+                                  rim_geoms="workbench07_lower_drawer_body_coacd_collision_*"))
+        if task == 22:
+            joint = "workbench07_lower_drawer_slide"
+            # This slide opens toward negative q. The upper limit is fully closed.
+            closed_q = float(m.jnt_range[m.joint(joint).id, 1])
+            return [inside, JointTarget(ctx, joint, closed_q, .10)], [[inside]]
+        return [inside], []
     if task == 25:
         bottle = AnyOf(*(put("task_obj_0_001_bottle_8_body", region(
             f"fridge001_cabinet_coacd_{i:02}_collision",
@@ -339,7 +350,7 @@ class TaskChecker:
         return dict(success=self.complete, reason=f"sonic0_task{self.TASK}_complete", stable_seconds=stable,
                     required_hold_seconds=self.hold.seconds, completed_stages=self.stage,
                     required_stages=len(self.stages), stage_history=list(self.history), current_stage=stage_details,
-                    scoring_revision=SCORING_REVISION, score=completed / len(self.atomic_names),
+                    scoring_revision=scoring_revision(self.TASK), score=completed / len(self.atomic_names),
                     completed_atomic_steps=completed, total_atomic_steps=len(self.atomic_names),
                     atomic_steps=[dict(name=name, completed=i < completed) for i, name in enumerate(self.atomic_names)],
                     completion_elapsed=self.complete_elapsed,

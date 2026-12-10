@@ -1,14 +1,13 @@
 """Success criteria for the SONIC 1.1 benchmark.
 
-Any one frame matching the semantic goal is sufficient and permanently latches
-success. Goal recognition uses scene geometry; contacts and velocities are only
-diagnostics. Procedural prerequisites and later falls cannot veto a match.
+Long-horizon tasks credit observed subtasks in instruction order. Other
+SONIC 1.1 tasks latch success on the first matching semantic state.
 """
 from copy import deepcopy
 import numpy as np
 import mujoco
 
-from eval.sync_eval_mujoco.task_ids import source_task_id, task_source
+from eval.sync_eval_mujoco.task_ids import TASKS_BY_CATEGORY, source_task_id, task_source
 from eval.sync_eval_mujoco.tasks.sonic_0 import checker_for as sonic0_checker
 from eval.sync_eval_mujoco.tasks._catalog import build_task, NEW_TASKS as CATALOG_TASKS
 from eval.sync_eval_mujoco.tasks._geometry import StableCondition, relative_speeds
@@ -34,6 +33,8 @@ PICKUP_EVENTS = {10: "comasset_watering_can_dey3_mount", 25: "shopping_basket007
 SURFACE_EVENTS = {36, 40, 60}
 SUPPORTED = (set(CATALOG_TASKS) | PICKUP_STAND | CROSSING |
              PEDALS | CYLINDERS | WATERING | DRAWERS | {12, 51, 52, 97, 98, 99})
+LONG_HORIZON = {task_source(name)[1] for name in TASKS_BY_CATEGORY["Long-Horizon-Execution"]}
+LONG_HORIZON_REVISION = "ordered_prompt_subtasks_v1"
 
 
 class Stand:
@@ -200,37 +201,72 @@ class SoncTaskChecker(TaskChecker):
         return result
 
 
-class Task38Checker(SoncTaskChecker):
-    """Highest semantic state ever seen: drawer open, bottle inside, loaded box on table."""
-    STEP_NAMES = ("拉开抽屉", "瓶子放入箱子", "装有瓶子的箱子搬到桌上")
-
-    def __init__(self, model, **kwargs):
-        super().__init__(model, **kwargs)
-        self.step_times = [None, None, None]
-        self.step_evidence = [None, None, None]
+class BottleOutOfDrawer:
+    def __init__(self, ctx, bottle):
+        prefix = "right_side_drawer_seed6_upper_"
+        self.bottle = bottle
+        self.drawer = Region(ctx.model, ctx.initial, prefix + "bottom_collision")
+        wall = Shape(ctx.model, geoms={ctx.model.geom(prefix + "left_wall_collision").id})
+        self.rim = self.drawer.local(ctx.initial, wall)[:, 2].max()
 
     def evaluate(self, data, elapsed):
-        result = super().evaluate(data, elapsed)
-        opened, opening = self.stages[0][0].evaluate(data, elapsed)
-        bottle = result['conditions']['0']['valid']
-        observed = [opened, bottle, result['success']]
-        progress = 3 if observed[2] else 2 if bottle else 1 if opened else 0
-        for index in range(progress):
-            if self.step_times[index] is None:
-                self.step_times[index] = float(elapsed)
-                self.step_evidence[index] = 'observed' if observed[index] else f'implied_by_step_{progress}'
-        completed = sum(t is not None for t in self.step_times)
-        self.stage = min(2, completed)
-        self.history = [dict(stage=i+1, elapsed=t, evidence=self.step_evidence[i])
-                        for i, t in enumerate(self.step_times[:2]) if t is not None]
-        result.update(score=completed, max_score=3, normalized_score=completed / 3,
-                      completed_steps=completed, total_steps=3,
-                      completed_stages=self.stage, required_stages=2, stage_history=list(self.history),
-                      current_stage=opening, score_mode='highest_observed_semantic_state',
-                      step_results=[dict(step=i+1, name=name, completed=t is not None, elapsed=t,
-                                         evidence=self.step_evidence[i])
-                                    for i, (name, t) in enumerate(zip(self.STEP_NAMES, self.step_times))])
-        return result
+        points = self.drawer.local(data, self.bottle)
+        above = points[:, 2].min() > self.rim
+        beyond = np.any((points[:, :2] @ self.drawer.normals.T).min(0) > self.drawer.offsets)
+        return bool(above or beyond), dict(above_drawer=bool(above), outside_drawer=bool(beyond))
+
+
+class LongHorizonChecker(SoncTaskChecker):
+    """One point per observed instruction subtask, retained in execution order."""
+    def __init__(self, model, **kwargs):
+        super().__init__(model, **kwargs)
+        final = self.final
+        if self.TASK == 13:
+            self.subtasks = [("掀开马桶盖", [final[1]]), ("把搋子放入马桶", [final[0]])]
+        elif self.TASK == 38:
+            extracted = BottleOutOfDrawer(self.ctx, final[0].object)
+            self.subtasks = [("从上层抽屉取出瓶子", [extracted]), ("把瓶子放进箱子", [final[0]]),
+                             ("把箱子搬到桌上", [final[1]])]
+        elif self.TASK == 44:
+            dispenser = model.body(final[0].object.body).name
+            self.subtasks = [("拿起皂液瓶", [RelaxedLift(self.ctx, dispenser)]),
+                             ("把皂液瓶放进水槽下的柜子", final)]
+        elif self.TASK == 70:
+            self.subtasks = [("把瓶子放进冰箱", [final[0]]), ("关好冰箱门", final[1:])]
+        elif self.TASK == 71:
+            self.subtasks = [("把蜡烛放进碗里", [final[0]]), ("把杯子放进左上抽屉", [final[1]]),
+                             ("关好抽屉", [final[2]])]
+        elif self.TASK == 75:
+            self.subtasks = [("拉开上层抽屉", self.stages[0]), ("把罐子放进抽屉", final)]
+        else:
+            raise ValueError(f"Missing instruction subtasks for {self.TASK}")
+        self.times = []
+        self.previously_met = False
+
+    def current_met(self, data, elapsed):
+        _, predicates = self.subtasks[len(self.times)]
+        return all(p.evaluate(data, elapsed)[0] for p in predicates)
+
+    def evaluate(self, data, elapsed):
+        total = len(self.subtasks)
+        if len(self.times) < total:
+            met = self.current_met(data, elapsed)
+            if elapsed > 0 and met and not self.previously_met:
+                self.times.append(float(elapsed))
+                # If the next goal already holds, it must be achieved again
+                # in sequence (e.g. a fridge that was closed before insertion).
+                met = len(self.times) < total and self.current_met(data, elapsed)
+            self.previously_met = met
+        completed = len(self.times)
+        success = completed == total
+        steps = [dict(step=i+1, name=name, completed=i < completed,
+                      elapsed=self.times[i] if i < completed else None)
+                 for i, (name, _) in enumerate(self.subtasks)]
+        return dict(success=success, failure=False, reason=f"{self.task_name}_complete",
+                    success_latched=success, success_frame_seconds=self.times[-1] if success else None,
+                    score=completed, max_score=total, normalized_score=completed / total,
+                    completed_steps=completed, total_steps=total, step_results=steps,
+                    score_mode=LONG_HORIZON_REVISION, criteria_version=LONG_HORIZON_REVISION)
 
 
 class CrossingChecker:
@@ -334,6 +370,6 @@ def checker_for(task):
         return type("SonicRealTask1", (SoncTaskChecker,), {"TASK": name, "task_name": name})
     if task not in SUPPORTED:
         raise ValueError(f"No SONIC 1.1 success definition for task{task}")
-    base = (Task38Checker if task == 38 else CrossingChecker if task in CROSSING else
+    base = (LongHorizonChecker if task in LONG_HORIZON else CrossingChecker if task in CROSSING else
             KickChecker if task in {51, 98} else SoncTaskChecker)
     return type(f"Sonc11Task{task}", (base,), {"TASK": task, "task_name": name})

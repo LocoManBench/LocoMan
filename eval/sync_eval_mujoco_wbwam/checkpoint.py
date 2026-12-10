@@ -21,6 +21,8 @@ PROMPT_TEMPLATE = (
 
 # Fingerprint of the evaluated q01/q99 channels in the six-category LeRobot release's meta/stats.json.
 SIX_CATEGORY_QUANTILES = "702472dbf1ee499c475182d5fb2b4f39e34769e4284cdef493d98f32791dc753"
+# Same channels in data/sonic_six_mujoco_left/meta/stats.json.
+MUJOCO_LEFT_QUANTILES = "df27c3f21799f883d4a821bbc5e19e64b6a847b11ca4580ae608a6db20ff003b"
 
 
 class Checkpoint(NamedTuple):
@@ -98,6 +100,10 @@ def validate(checkpoint, variant=None, *, prompts=None):
     elif training_source.parts[-2:] == ("sonic_six_categories_500_20261204", "lerobot"):
         dataset = training_source.parent.name
         expected_quantiles = SIX_CATEGORY_QUANTILES
+    elif (training_source.name == "sonic_six_mujoco_left"
+          or training_source.parts[-2:] == ("sonic_six_mujoco_left", "lerobot")):
+        dataset = "sonic_six_mujoco_left"
+        expected_quantiles = MUJOCO_LEFT_QUANTILES
     else:
         raise ValueError(f"WBWAM checkpoint training data differs from {variant}: {training_source}")
     for key, expected in dict(num_frames=9, action_video_freq_ratio=5,
