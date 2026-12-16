@@ -46,14 +46,25 @@ LocoMan 是一个面向人形机器人全身移动操作的数据集与评测基
 
 **训练和评测默认使用 Isaac Sim 渲染的图像。** GR00T N1.7 和 WB-WAM 训练时读取已录制的左目 RGB、机器人状态、SONIC 动作和语言指令。评测时，Isaac Sim 将机器人和任务物体渲染到三维高斯泼溅（3DGS）背景中。两种评测模式都由 MuJoCo 负责物理仿真，并通过 SONIC 1.1 控制器执行动作。
 
-[数据下载](#数据下载与目录结构) · [训练](#训练) · [Isaac Sim 评测](#isaac-sim-评测) · [MuJoCo 评测](#mujoco-评测) · [轨迹回放](#原始轨迹回放)
+[评测榜单](#评测榜单) · [数据下载](#数据下载与目录结构) · [训练](#训练) · [Isaac Sim 评测](#isaac-sim-评测) · [MuJoCo 评测](#mujoco-评测) · [轨迹回放](#原始轨迹回放)
 
 | LeRobot v2.1 训练集 | 任务数 | 轨迹数 | 总帧数（50 Hz） |
 | --- | ---: | ---: | ---: |
 | Isaac Sim + 3DGS（默认） | 36 | 18,000 | 10,860,688 |
 | MuJoCo | 36 | 4,549 | 2,574,111 |
 
-Isaac Sim 训练集每个任务包含 500 条轨迹，部分轨迹来自同一条原始录制在不同背景下的渲染。两种评测模式使用相同的初始场景，每个任务 20 场，**每个策略共评测 720 场**。
+Isaac Sim 训练集每个任务包含 500 条轨迹，部分轨迹来自同一条原始录制在不同背景下的渲染。
+
+## 评测榜单
+
+我们将按任务范围分别维护两张榜单，记录各策略的评测成绩。
+
+| 榜单 | 任务范围 | 评测状态 |
+| --- | --- | --- |
+| **LocoMan-Base** | 已发布的 36 个基准任务，覆盖全部六大类别 | 已开放评测 |
+| **LocoMan-All** | 数据集中的全部 121 个任务 | **Coming Soon** |
+
+下文的 [Isaac Sim 评测](#isaac-sim-评测)和 [MuJoCo 评测](#mujoco-评测)目前均对应 **LocoMan-Base**。两种模式使用相同的初始场景，每个任务 20 场，**每个策略共评测 720 场**。全部 121 个任务的 CSV 轨迹已可下载，LocoMan-All 评测将于后续开放。
 
 ## 最新进展
 
@@ -78,7 +89,7 @@ python -m pip install -U huggingface_hub
 **按用途下载即可。** 想直接测试已发布的 WB-WAM 权重，请跳到 [Isaac Sim 评测](#isaac-sim-评测)。需要微调模型，请看[训练](#训练)。两个章节都提供了按需下载命令，均无需下载完整的 CSV 轨迹集。
 
 <details>
-<summary>完整的 36 任务基准，包含两套训练数据、评测资产和模型权重</summary>
+<summary>LocoMan-Base（36 个任务），包含两套训练数据、评测资产和模型权重</summary>
 
 ```bash
 hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
@@ -236,7 +247,7 @@ bash eval/run.sh --dry-run
 bash eval/run.sh --gpus 0 --tasks Upper-Body-Manipulation/task3 --num-scenes 1
 ```
 
-全量评测直接运行下面的命令。默认使用全部可见 GPU，每张卡一个仿真工作进程，可用 `CUDA_VISIBLE_DEVICES` 限定设备。
+运行以下命令即可完成 LocoMan-Base 的全部 720 场评测。默认使用全部可见 GPU，每张卡一个仿真工作进程，可用 `CUDA_VISIBLE_DEVICES` 限定设备。
 
 ```bash
 bash eval/run.sh
@@ -320,7 +331,7 @@ hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
   --include 'data/eval_tasks_six_categories/*' --include 'mujoco/*' --include 'sonic/*'
 ```
 
-选择一个[已发布的策略](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models)运行。下方各示例评测一场。删除 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` 即可运行全部 720 场。使用自己的权重时，加上 `--checkpoint` 和对应路径。
+选择一个[已发布的策略](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models)运行。下方各示例评测一场。删除 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` 即可运行 LocoMan-Base 的全部 720 场评测。使用自己的权重时，加上 `--checkpoint` 和对应路径。
 
 **使用 MuJoCo 图像训练的 WB-WAM**
 

@@ -46,14 +46,25 @@ LocoMan is a dataset and benchmark for whole-body humanoid loco-manipulation. It
 
 **Isaac Sim is the default for training data and evaluation images.** GR00T N1.7 and WB-WAM train on recorded left-eye RGB, robot state, SONIC actions and language instructions. During evaluation, Isaac Sim renders the robot and task objects against 3D Gaussian Splatting (3DGS) backgrounds. MuJoCo advances the physics and runs the SONIC 1.1 controller in both evaluation modes.
 
-[Download](#download-and-directory-layout) · [Training](#training) · [Isaac Sim evaluation](#isaac-sim-evaluation) · [MuJoCo evaluation](#mujoco-evaluation) · [Replay](#replay-a-demonstration)
+[Leaderboards](#leaderboards) · [Download](#download-and-directory-layout) · [Training](#training) · [Isaac Sim evaluation](#isaac-sim-evaluation) · [MuJoCo evaluation](#mujoco-evaluation) · [Replay](#replay-a-demonstration)
 
 | LeRobot v2.1 training set | Tasks | Episodes | Frames at 50 Hz |
 | --- | ---: | ---: | ---: |
 | Isaac Sim + 3DGS (default) | 36 | 18,000 | 10,860,688 |
 | MuJoCo | 36 | 4,549 | 2,574,111 |
 
-Each Isaac Sim task has 500 episodes. Some episodes reuse a demonstration with a different background. Both evaluation modes use the same 20 initial scenes per task, for **720 trials per policy**.
+Each Isaac Sim task has 500 episodes. Some episodes reuse a demonstration with a different background.
+
+## Leaderboards
+
+We will maintain two separate leaderboards for policy results, one for each task set.
+
+| Leaderboard | Task coverage | Evaluation status |
+| --- | --- | --- |
+| **LocoMan-Base** | The 36 released benchmark tasks across all six categories | Available now |
+| **LocoMan-All** | All 121 tasks in the dataset | **Coming Soon** |
+
+The [Isaac Sim](#isaac-sim-evaluation) and [MuJoCo](#mujoco-evaluation) commands below both evaluate **LocoMan-Base** using the same 20 initial scenes per task, for **720 trials per policy**. The CSV trajectories for all 121 tasks are already available while we prepare the LocoMan-All evaluation.
 
 ## News
 
@@ -78,7 +89,7 @@ python -m pip install -U huggingface_hub
 **Choose the download for your task.** For a first evaluation with the released WB-WAM policy, go straight to [Isaac Sim evaluation](#isaac-sim-evaluation). For fine-tuning, follow [Training](#training). Each section downloads only the files it uses. Neither workflow needs the full CSV collection.
 
 <details>
-<summary>Complete 36-task benchmark, including both training sets, evaluation assets and weights</summary>
+<summary>LocoMan-Base (36 tasks), including both training sets, evaluation assets and weights</summary>
 
 ```bash
 hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
@@ -238,7 +249,7 @@ bash eval/run.sh --dry-run
 bash eval/run.sh --gpus 0 --tasks Upper-Body-Manipulation/task3 --num-scenes 1
 ```
 
-For the full benchmark, run the following command. It uses all visible GPUs with one simulation worker per GPU. Set `CUDA_VISIBLE_DEVICES` to restrict the devices.
+To run all 720 LocoMan-Base trials, use the following command. It uses all visible GPUs with one simulation worker per GPU. Set `CUDA_VISIBLE_DEVICES` to restrict the devices.
 
 ```bash
 bash eval/run.sh
@@ -322,7 +333,7 @@ hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
   --include 'data/eval_tasks_six_categories/*' --include 'mujoco/*' --include 'sonic/*'
 ```
 
-Choose one of the [released policies](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models). Each example evaluates one scene. Remove `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` for all 720 trials. Use `--checkpoint` to evaluate your own weights.
+Choose one of the [released policies](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models). Each example evaluates one scene. Remove `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` to run all 720 LocoMan-Base trials. Use `--checkpoint` to evaluate your own weights.
 
 **WB-WAM trained on MuJoCo images**
 
