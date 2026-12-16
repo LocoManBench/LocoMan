@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import gs_bindings
 from .dataset_timeouts import load_task_timeouts
 from .paths import DEFAULT_EVAL_ROOT
 from .task_ids import SOURCE_TASKS, resolve_task, task_source
@@ -95,6 +96,8 @@ def resolve_scenes(args, *, cap_timeout=False):
         selected = scenes[start:start + count]
         if count < 1 or len(selected) != count:
             raise ValueError(f"{name}: requested {count} scenes from position {start + 1}, found {len(selected)}")
+    if gs_bindings.enabled():
+        args.training_profile["gs_scenes"] = gs_bindings.assignments(name, selected, profile["camera"])
     return directory, selected
 
 

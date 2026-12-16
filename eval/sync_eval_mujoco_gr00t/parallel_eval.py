@@ -28,6 +28,8 @@ from .scoring import checker_for, progress_summary
 from .task_goals import LONG_HORIZON_REVISION
 from .relaxed_goals import CRITERIA_VERSION
 from eval.sync_eval_mujoco.dataset import configure_training_camera, resolve_scenes, profiles
+from eval.sync_eval_mujoco import gs_bindings
+from eval.sync_eval_mujoco.gs_camera import Renderer, SCENE_TIMEOUT
 from eval.sync_eval_mujoco.gpus import select_gpus
 from eval.sync_eval_mujoco.paths import STANDING_POSE, dataset_file
 from eval.sync_eval_mujoco.task_ids import resolve_task, task_index, task_sort_key
@@ -43,7 +45,7 @@ def plan(argv=None):
     parser.description = __doc__
     parser.add_argument("--tasks", nargs="+", default=["all"])
     parser.add_argument("--gpus", nargs="+", type=int, help="GPU indices (default: all visible GPUs)")
-    parser.add_argument("--workers-per-gpu", type=int, default=4)
+    parser.add_argument("--workers-per-gpu", type=int, default=1 if gs_bindings.enabled() else 4)
     parser.add_argument("--base-port", type=int, default=16550)
     parser.add_argument("--retries", type=int, default=1, help="Retries for infrastructure errors only")
     parser.add_argument("--wait-assets", action="store_true", help="Wait for an active local archive extraction before verifying scene assets")
@@ -151,6 +153,7 @@ def worker(index, gpu, port, args, jobs, messages):
     os.dup2(log.fileno(), 1)
     os.dup2(log.fileno(), 2)
     policy = None
+    gs_renderer = Renderer(args.device, output / "workers") if gs_bindings.enabled() else None
     def timed_out(*_):
         raise TimeoutError("Episode wall-time watchdog expired")
     signal.signal(signal.SIGALRM, timed_out)
@@ -171,6 +174,7 @@ def worker(index, gpu, port, args, jobs, messages):
             destination.mkdir(parents=True, exist_ok=True)
             messages.put(dict(event="started", worker=index, task=name, scene_id=scene.parent.name, job=job))
             trial_args = copy.copy(args)
+            trial_args.training_profile = job["profile"]
             trial_args.timeout = job["timeout_seconds"]
             trial_args.language = job["profile"]["prompt"]
             # Reserving 100000 seeds/episode prevents overlap between chunks.
@@ -181,10 +185,11 @@ def worker(index, gpu, port, args, jobs, messages):
             for retry in range(args.retries+1):
                 existing = list(destination.glob("attempt_*"))
                 attempt = destination / f"attempt_{len(existing):02d}"
-                signal.alarm(max(240, int(trial_args.timeout*40)))
+                signal.alarm(max(240, int(trial_args.timeout*40)) + (SCENE_TIMEOUT + 300 if gs_renderer else 0))
                 try:
                     result = episode(scene, attempt, trial_args, sonic, policy,
                                      ObservationBuilder(trial_args.language, args.camera_key), checker_for(name),
+                                     gs_renderer=gs_renderer,
                                      camera_setup=partial(configure_training_camera, profile=job["profile"]))
                 finally:
                     signal.alarm(0)
@@ -203,6 +208,8 @@ def worker(index, gpu, port, args, jobs, messages):
         traceback.print_exc()
         messages.put(dict(event="worker_error", worker=index, error=str(error)))
     finally:
+        if gs_renderer is not None:
+            gs_renderer.close()
         if policy is not None:
             policy.close()
         log.close()
@@ -239,7 +246,8 @@ def main(argv=None):
     args, tasks = plan(argv)
     if args.dry_run:
         print(json.dumps(dict(tasks=[dict(task=t["task"], scenes=len(t["scenes"]), timeout=t["timeout_seconds"],
-                           prompt=t["profile"]["prompt"], pitch=t["profile"]["camera"]["camera_config"]["pitch_degrees"]) for t in tasks],
+                           prompt=t["profile"]["prompt"], pitch=t["profile"]["camera"]["camera_config"]["pitch_degrees"],
+                           **({"gs_scenes": gs_bindings.scene_ids(t["profile"])} if gs_bindings.enabled() else {})) for t in tasks],
                            checkpoint=str(args.checkpoint) if args.checkpoint is not None else None, planned=sum(len(t["scenes"]) for t in tasks), gpus=args.gpus,
                            workers=len(args.gpus)*args.workers_per_gpu, inference_hz=args.inference_hz), indent=2))
         return 0
@@ -255,6 +263,9 @@ def main(argv=None):
                ROOT/"eval/sync_eval_mujoco/dataset.py", ROOT/"eval/sync_eval_mujoco/task_ids.py", args.eval_root / "task_profiles.json",
                 args.eval_root / "task_language_annotations.txt", *sorted((ROOT/"eval/sync_eval_mujoco/tasks").glob("*.py"))]
     sources.append(args.parameters)
+    if gs_bindings.enabled():
+        sources.extend(sorted((ROOT / "eval/sync_eval_mujoco").glob("gs_*.py")))
+        sources.extend(gs_bindings.renderer_sources())
     if args.initial_token:
         sources.append(args.initial_token)
     if args.timeout_config_file:
@@ -272,6 +283,8 @@ def main(argv=None):
     else:
         write_json(output / "signature.json", signature)
         write_json(output / "config.json", {k:str(v) if isinstance(v,Path) else v for k,v in vars(args).items()})
+        if gs_bindings.enabled():
+            gs_bindings.write_plan(output, ((t["task"], t["profile"]) for t in tasks))
     results = {}
     jobs_list = []
     for task in tasks:

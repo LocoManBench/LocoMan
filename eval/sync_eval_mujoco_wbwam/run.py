@@ -16,6 +16,7 @@ from .progress import checker_for, observed_checker, scoring_revision
 from .policy import ObservationBuilder, RemotePolicy, StandingPolicy
 from .server import ManagedServer
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, VIDEO_FPS
+from eval.sync_eval_mujoco.gs_camera import Renderer
 from eval.sync_eval_mujoco.runtime import rendering_info
 from .checkpoint import metadata_paths
 from eval.sync_eval_mujoco.report import build_summary, format_summary, save_task_report
@@ -180,6 +181,7 @@ def main(argv=None, *, shared_runtime=None, variant="sonic_1_1"):
     results = []
     report = partial(save_task_report, output, args=args, model=f"WBWAM + {args.variant}")
     report(build_summary(results, len(scenes), smoke_test=args.smoke_test))
+    gs_renderer = Renderer(args.device, output) if "gs_scenes" in args.training_profile else None
     server = policy = None
     try:
         sonic = (shared_runtime[0] if shared_runtime is not None else
@@ -214,6 +216,7 @@ def main(argv=None, *, shared_runtime=None, variant="sonic_1_1"):
                 policy.set_episode_seed(episode_seed)
             print(f"[{index}/{len(scenes)}] {name}/{scene_id}", flush=True)
             result = episode(scene, output / scene_id, args, sonic, policy, builder, checker_type,
+                             gs_renderer=gs_renderer,
                              camera_setup=partial(configure_training_camera, profile=args.training_profile))
             result.update(policy="wbwam_g1_sonic", sonic_variant=args.variant, checkpoint=config["checkpoint"],
                           execute_seconds=args.execute_seconds, inference_hz=args.inference_hz,
@@ -237,6 +240,8 @@ def main(argv=None, *, shared_runtime=None, variant="sonic_1_1"):
         print(f"ERROR: {error}; see {output}", file=sys.stderr)
         return 2
     finally:
+        if gs_renderer is not None:
+            gs_renderer.close()
         try:
             if policy is not None and shared_runtime is None:
                 policy.close()

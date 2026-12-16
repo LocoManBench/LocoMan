@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from pathlib import Path
 
+from eval.sync_eval_mujoco import gs_bindings
 from eval.sync_eval_mujoco.dataset import configure_training_camera, resolve_scenes
 from eval.sync_eval_mujoco.paths import DEFAULT_EVAL_ROOT, POLICY_DIR, ROOT, STANDING_POSE
 from .paths import CHECKPOINT, PACKAGE, SERVER_PYTHON, WBWAM
@@ -26,4 +27,6 @@ def source_paths():
     paths = [*model_sources(), *PACKAGE.glob("*.py"), PACKAGE / "run.sh", PACKAGE / "normalization.json", STANDING_POSE,
              *sorted((ROOT / "eval/sync_eval_mujoco").glob("*.py")), *sorted((ROOT / "eval/sync_eval_mujoco/tasks").glob("*.py"))]
     paths.extend(ROOT / "eval/sync_eval_mujoco_gr00t" / name for name in ("task_goals.py", "relaxed_goals.py", "asset_regions.py"))
+    if gs_bindings.enabled():
+        paths.extend(gs_bindings.renderer_sources())
     return sorted(set(paths))

@@ -1,0 +1,4456 @@
+{
+  "version": 1,
+  "robot": "ours_g1.usd",
+  "robot_bytes": 38201838,
+  "stereo_baseline_m": 0.12,
+  "assets": {
+    "0036_839878": {
+      "gs_asset_bytes": 131532141,
+      "environment_hdr_bytes": 394735,
+      "dome_intensity": 1602.6,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0036_839878.usdz",
+      "environment_hdr": "scenes/0036_839878.hdr"
+    },
+    "0758_839953": {
+      "gs_asset_bytes": 124823917,
+      "environment_hdr_bytes": 361117,
+      "dome_intensity": 1410.3,
+      "gs_exposure_ev": -0.22,
+      "gs_asset": "scenes/0758_839953.usdz",
+      "environment_hdr": "scenes/0758_839953.hdr"
+    },
+    "0584_840987": {
+      "gs_asset_bytes": 65499140,
+      "environment_hdr_bytes": 305985,
+      "dome_intensity": 1245.3,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0584_840987.usdz",
+      "environment_hdr": "scenes/0584_840987.hdr"
+    },
+    "0759_839979": {
+      "gs_asset_bytes": 85027384,
+      "environment_hdr_bytes": 270557,
+      "dome_intensity": 1402.9,
+      "gs_exposure_ev": 0.13,
+      "gs_asset": "scenes/0759_839979.usdz",
+      "environment_hdr": "scenes/0759_839979.hdr"
+    },
+    "0345_840388": {
+      "gs_asset_bytes": 61376381,
+      "environment_hdr_bytes": 293280,
+      "dome_intensity": 1450.7,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0345_840388.usdz",
+      "environment_hdr": "scenes/0345_840388.hdr"
+    },
+    "0636_841443": {
+      "gs_asset_bytes": 59224718,
+      "environment_hdr_bytes": 247603,
+      "dome_intensity": 1582.2,
+      "gs_exposure_ev": -0.56,
+      "gs_asset": "scenes/0636_841443.usdz",
+      "environment_hdr": "scenes/0636_841443.hdr"
+    },
+    "0124_840027": {
+      "gs_asset_bytes": 109119163,
+      "environment_hdr_bytes": 367918,
+      "dome_intensity": 1433.6,
+      "gs_exposure_ev": -0.33,
+      "gs_asset": "scenes/0124_840027.usdz",
+      "environment_hdr": "scenes/0124_840027.hdr"
+    },
+    "0180_840102": {
+      "gs_asset_bytes": 102705492,
+      "environment_hdr_bytes": 332487,
+      "dome_intensity": 930.7,
+      "gs_exposure_ev": -0.18,
+      "gs_asset": "scenes/0180_840102.usdz",
+      "environment_hdr": "scenes/0180_840102.hdr"
+    },
+    "0170_840084": {
+      "gs_asset_bytes": 81540693,
+      "environment_hdr_bytes": 261972,
+      "dome_intensity": 1613.4,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0170_840084.usdz",
+      "environment_hdr": "scenes/0170_840084.hdr"
+    },
+    "0518_839988": {
+      "gs_asset_bytes": 168486417,
+      "environment_hdr_bytes": 321126,
+      "dome_intensity": 1974.7,
+      "gs_exposure_ev": -0.69,
+      "gs_asset": "scenes/0518_839988.usdz",
+      "environment_hdr": "scenes/0518_839988.hdr"
+    },
+    "0111_839997": {
+      "gs_asset_bytes": 143907858,
+      "environment_hdr_bytes": 322834,
+      "dome_intensity": 1441.9,
+      "gs_exposure_ev": -0.48,
+      "gs_asset": "scenes/0111_839997.usdz",
+      "environment_hdr": "scenes/0111_839997.hdr"
+    },
+    "0637_841444": {
+      "gs_asset_bytes": 105781987,
+      "environment_hdr_bytes": 259209,
+      "dome_intensity": 1877.7,
+      "gs_exposure_ev": -0.37,
+      "gs_asset": "scenes/0637_841444.usdz",
+      "environment_hdr": "scenes/0637_841444.hdr"
+    },
+    "0428_839921": {
+      "gs_asset_bytes": 195089425,
+      "environment_hdr_bytes": 360755,
+      "dome_intensity": 1500.9,
+      "gs_exposure_ev": -0.53,
+      "gs_asset": "scenes/0428_839921.usdz",
+      "environment_hdr": "scenes/0428_839921.hdr"
+    },
+    "0586_840999": {
+      "gs_asset_bytes": 89437503,
+      "environment_hdr_bytes": 333741,
+      "dome_intensity": 1483.5,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0586_840999.usdz",
+      "environment_hdr": "scenes/0586_840999.hdr"
+    },
+    "0679_841503": {
+      "gs_asset_bytes": 80719232,
+      "environment_hdr_bytes": 234225,
+      "dome_intensity": 1606.5,
+      "gs_exposure_ev": -0.51,
+      "gs_asset": "scenes/0679_841503.usdz",
+      "environment_hdr": "scenes/0679_841503.hdr"
+    },
+    "0254_840831": {
+      "gs_asset_bytes": 75261431,
+      "environment_hdr_bytes": 296137,
+      "dome_intensity": 1953.5,
+      "gs_exposure_ev": -0.65,
+      "gs_asset": "scenes/0254_840831.usdz",
+      "environment_hdr": "scenes/0254_840831.hdr"
+    },
+    "0920_841848": {
+      "gs_asset_bytes": 87054427,
+      "environment_hdr_bytes": 311340,
+      "dome_intensity": 1148.5,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0920_841848.usdz",
+      "environment_hdr": "scenes/0920_841848.hdr"
+    },
+    "0289_840757": {
+      "gs_asset_bytes": 72882965,
+      "environment_hdr_bytes": 274946,
+      "dome_intensity": 1579.3,
+      "gs_exposure_ev": -0.14,
+      "gs_asset": "scenes/0289_840757.usdz",
+      "environment_hdr": "scenes/0289_840757.hdr"
+    },
+    "0058_839911": {
+      "gs_asset_bytes": 96828408,
+      "environment_hdr_bytes": 328922,
+      "dome_intensity": 2029.8,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0058_839911.usdz",
+      "environment_hdr": "scenes/0058_839911.hdr"
+    },
+    "0756_840012": {
+      "gs_asset_bytes": 126241205,
+      "environment_hdr_bytes": 361017,
+      "dome_intensity": 856.5,
+      "gs_exposure_ev": 0.88,
+      "gs_asset": "scenes/0756_840012.usdz",
+      "environment_hdr": "scenes/0756_840012.hdr"
+    },
+    "0191_840178": {
+      "gs_asset_bytes": 101510643,
+      "environment_hdr_bytes": 258218,
+      "dome_intensity": 2148.6,
+      "gs_exposure_ev": -0.98,
+      "gs_asset": "scenes/0191_840178.usdz",
+      "environment_hdr": "scenes/0191_840178.hdr"
+    },
+    "0128_840031": {
+      "gs_asset_bytes": 144236161,
+      "environment_hdr_bytes": 322724,
+      "dome_intensity": 1772.1,
+      "gs_exposure_ev": -0.42,
+      "gs_asset": "scenes/0128_840031.usdz",
+      "environment_hdr": "scenes/0128_840031.hdr"
+    },
+    "0044_839926": {
+      "gs_asset_bytes": 193399299,
+      "environment_hdr_bytes": 407404,
+      "dome_intensity": 1083.3,
+      "gs_exposure_ev": 0.85,
+      "gs_asset": "scenes/0044_839926.usdz",
+      "environment_hdr": "scenes/0044_839926.hdr"
+    },
+    "0172_840091": {
+      "gs_asset_bytes": 68053559,
+      "environment_hdr_bytes": 243482,
+      "dome_intensity": 1775.8,
+      "gs_exposure_ev": -0.32,
+      "gs_asset": "scenes/0172_840091.usdz",
+      "environment_hdr": "scenes/0172_840091.hdr"
+    },
+    "0087_839962": {
+      "gs_asset_bytes": 127957055,
+      "environment_hdr_bytes": 270554,
+      "dome_intensity": 1970.0,
+      "gs_exposure_ev": -0.85,
+      "gs_asset": "scenes/0087_839962.usdz",
+      "environment_hdr": "scenes/0087_839962.hdr"
+    },
+    "0039_839888": {
+      "gs_asset_bytes": 104805226,
+      "environment_hdr_bytes": 307546,
+      "dome_intensity": 1381.0,
+      "gs_exposure_ev": -0.45,
+      "gs_asset": "scenes/0039_839888.usdz",
+      "environment_hdr": "scenes/0039_839888.hdr"
+    },
+    "0192_840120": {
+      "gs_asset_bytes": 123146184,
+      "environment_hdr_bytes": 366260,
+      "dome_intensity": 1391.5,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0192_840120.usdz",
+      "environment_hdr": "scenes/0192_840120.hdr"
+    },
+    "0093_839966": {
+      "gs_asset_bytes": 51822835,
+      "environment_hdr_bytes": 262207,
+      "dome_intensity": 1606.8,
+      "gs_exposure_ev": -0.33,
+      "gs_asset": "scenes/0093_839966.usdz",
+      "environment_hdr": "scenes/0093_839966.hdr"
+    },
+    "0022_840117": {
+      "gs_asset_bytes": 86609296,
+      "environment_hdr_bytes": 325460,
+      "dome_intensity": 1074.8,
+      "gs_exposure_ev": 0.18,
+      "gs_asset": "scenes/0022_840117.usdz",
+      "environment_hdr": "scenes/0022_840117.hdr"
+    },
+    "0744_841599": {
+      "gs_asset_bytes": 93537488,
+      "environment_hdr_bytes": 320339,
+      "dome_intensity": 1662.3,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0744_841599.usdz",
+      "environment_hdr": "scenes/0744_841599.hdr"
+    },
+    "0673_841492": {
+      "gs_asset_bytes": 56058658,
+      "environment_hdr_bytes": 276012,
+      "dome_intensity": 1788.2,
+      "gs_exposure_ev": -0.41,
+      "gs_asset": "scenes/0673_841492.usdz",
+      "environment_hdr": "scenes/0673_841492.hdr"
+    },
+    "0632_839937": {
+      "gs_asset_bytes": 234206458,
+      "environment_hdr_bytes": 327152,
+      "dome_intensity": 768.1,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0632_839937.usdz",
+      "environment_hdr": "scenes/0632_839937.hdr"
+    },
+    "0150_840054": {
+      "gs_asset_bytes": 96201300,
+      "environment_hdr_bytes": 315893,
+      "dome_intensity": 1638.4,
+      "gs_exposure_ev": -0.55,
+      "gs_asset": "scenes/0150_840054.usdz",
+      "environment_hdr": "scenes/0150_840054.hdr"
+    },
+    "0055_839910": {
+      "gs_asset_bytes": 106428078,
+      "environment_hdr_bytes": 310750,
+      "dome_intensity": 1637.1,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0055_839910.usdz",
+      "environment_hdr": "scenes/0055_839910.hdr"
+    },
+    "0139_840055": {
+      "gs_asset_bytes": 73555615,
+      "environment_hdr_bytes": 316619,
+      "dome_intensity": 1367.4,
+      "gs_exposure_ev": -0.29,
+      "gs_asset": "scenes/0139_840055.usdz",
+      "environment_hdr": "scenes/0139_840055.hdr"
+    },
+    "0104_839982": {
+      "gs_asset_bytes": 132782091,
+      "environment_hdr_bytes": 379739,
+      "dome_intensity": 2531.2,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0104_839982.usdz",
+      "environment_hdr": "scenes/0104_839982.hdr"
+    },
+    "0217_840181": {
+      "gs_asset_bytes": 154647504,
+      "environment_hdr_bytes": 381375,
+      "dome_intensity": 1212.1,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0217_840181.usdz",
+      "environment_hdr": "scenes/0217_840181.hdr"
+    },
+    "0115_840003": {
+      "gs_asset_bytes": 89705023,
+      "environment_hdr_bytes": 358289,
+      "dome_intensity": 1860.3,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0115_840003.usdz",
+      "environment_hdr": "scenes/0115_840003.hdr"
+    },
+    "0196_840121": {
+      "gs_asset_bytes": 119608750,
+      "environment_hdr_bytes": 372436,
+      "dome_intensity": 1187.7,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0196_840121.usdz",
+      "environment_hdr": "scenes/0196_840121.hdr"
+    },
+    "0421_840022": {
+      "gs_asset_bytes": 67956081,
+      "environment_hdr_bytes": 290641,
+      "dome_intensity": 2420.8,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0421_840022.usdz",
+      "environment_hdr": "scenes/0421_840022.hdr"
+    },
+    "0021_840074": {
+      "gs_asset_bytes": 109163530,
+      "environment_hdr_bytes": 344032,
+      "dome_intensity": 1080.4,
+      "gs_exposure_ev": 0.36,
+      "gs_asset": "scenes/0021_840074.usdz",
+      "environment_hdr": "scenes/0021_840074.hdr"
+    },
+    "0790_839960": {
+      "gs_asset_bytes": 97820393,
+      "environment_hdr_bytes": 362227,
+      "dome_intensity": 1430.9,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0790_839960.usdz",
+      "environment_hdr": "scenes/0790_839960.hdr"
+    },
+    "0031_839875": {
+      "gs_asset_bytes": 246661020,
+      "environment_hdr_bytes": 345791,
+      "dome_intensity": 1150.1,
+      "gs_exposure_ev": -0.41,
+      "gs_asset": "scenes/0031_839875.usdz",
+      "environment_hdr": "scenes/0031_839875.hdr"
+    },
+    "0458_840515": {
+      "gs_asset_bytes": 63067923,
+      "environment_hdr_bytes": 316080,
+      "dome_intensity": 1938.4,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0458_840515.usdz",
+      "environment_hdr": "scenes/0458_840515.hdr"
+    },
+    "0025_840019": {
+      "gs_asset_bytes": 161523771,
+      "environment_hdr_bytes": 360324,
+      "dome_intensity": 1625.0,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0025_840019.usdz",
+      "environment_hdr": "scenes/0025_840019.hdr"
+    },
+    "0664_841482": {
+      "gs_asset_bytes": 66877837,
+      "environment_hdr_bytes": 255832,
+      "dome_intensity": 1786.5,
+      "gs_exposure_ev": -0.85,
+      "gs_asset": "scenes/0664_841482.usdz",
+      "environment_hdr": "scenes/0664_841482.hdr"
+    },
+    "0253_840830": {
+      "gs_asset_bytes": 76507256,
+      "environment_hdr_bytes": 285242,
+      "dome_intensity": 1861.3,
+      "gs_exposure_ev": -0.58,
+      "gs_asset": "scenes/0253_840830.usdz",
+      "environment_hdr": "scenes/0253_840830.hdr"
+    },
+    "0996_841990": {
+      "gs_asset_bytes": 66802548,
+      "environment_hdr_bytes": 277067,
+      "dome_intensity": 1594.2,
+      "gs_exposure_ev": -0.58,
+      "gs_asset": "scenes/0996_841990.usdz",
+      "environment_hdr": "scenes/0996_841990.hdr"
+    },
+    "0797_840122": {
+      "gs_asset_bytes": 69981474,
+      "environment_hdr_bytes": 233141,
+      "dome_intensity": 1611.6,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0797_840122.usdz",
+      "environment_hdr": "scenes/0797_840122.hdr"
+    },
+    "0415_840048": {
+      "gs_asset_bytes": 102312998,
+      "environment_hdr_bytes": 377572,
+      "dome_intensity": 1021.7,
+      "gs_exposure_ev": 0.31,
+      "gs_asset": "scenes/0415_840048.usdz",
+      "environment_hdr": "scenes/0415_840048.hdr"
+    },
+    "0520_839896": {
+      "gs_asset_bytes": 109961268,
+      "environment_hdr_bytes": 273679,
+      "dome_intensity": 1979.5,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/0520_839896.usdz",
+      "environment_hdr": "scenes/0520_839896.hdr"
+    },
+    "0970_841902": {
+      "gs_asset_bytes": 42769539,
+      "environment_hdr_bytes": 221178,
+      "dome_intensity": 1924.5,
+      "gs_exposure_ev": -0.16,
+      "gs_asset": "scenes/0970_841902.usdz",
+      "environment_hdr": "scenes/0970_841902.hdr"
+    },
+    "0829_841616": {
+      "gs_asset_bytes": 67452894,
+      "environment_hdr_bytes": 287988,
+      "dome_intensity": 1715.4,
+      "gs_exposure_ev": -0.51,
+      "gs_asset": "scenes/0829_841616.usdz",
+      "environment_hdr": "scenes/0829_841616.hdr"
+    },
+    "0678_841502": {
+      "gs_asset_bytes": 96148674,
+      "environment_hdr_bytes": 331989,
+      "dome_intensity": 1611.2,
+      "gs_exposure_ev": -0.28,
+      "gs_asset": "scenes/0678_841502.usdz",
+      "environment_hdr": "scenes/0678_841502.hdr"
+    },
+    "0501_840129": {
+      "gs_asset_bytes": 79504210,
+      "environment_hdr_bytes": 328716,
+      "dome_intensity": 1667.3,
+      "gs_exposure_ev": -0.57,
+      "gs_asset": "scenes/0501_840129.usdz",
+      "environment_hdr": "scenes/0501_840129.hdr"
+    },
+    "0188_840119": {
+      "gs_asset_bytes": 61192282,
+      "environment_hdr_bytes": 225477,
+      "dome_intensity": 2048.3,
+      "gs_exposure_ev": -0.97,
+      "gs_asset": "scenes/0188_840119.usdz",
+      "environment_hdr": "scenes/0188_840119.hdr"
+    },
+    "0186_840106": {
+      "gs_asset_bytes": 72982680,
+      "environment_hdr_bytes": 247696,
+      "dome_intensity": 1608.9,
+      "gs_exposure_ev": -0.56,
+      "gs_asset": "scenes/0186_840106.usdz",
+      "environment_hdr": "scenes/0186_840106.hdr"
+    },
+    "0037_839879": {
+      "gs_asset_bytes": 67762788,
+      "environment_hdr_bytes": 261156,
+      "dome_intensity": 1659.4,
+      "gs_exposure_ev": -0.85,
+      "gs_asset": "scenes/0037_839879.usdz",
+      "environment_hdr": "scenes/0037_839879.hdr"
+    },
+    "0164_840080": {
+      "gs_asset_bytes": 54659422,
+      "environment_hdr_bytes": 273258,
+      "dome_intensity": 1688.6,
+      "gs_exposure_ev": -0.92,
+      "gs_asset": "scenes/0164_840080.usdz",
+      "environment_hdr": "scenes/0164_840080.hdr"
+    },
+    "0179_840114": {
+      "gs_asset_bytes": 117408350,
+      "environment_hdr_bytes": 313653,
+      "dome_intensity": 1720.1,
+      "gs_exposure_ev": -0.44,
+      "gs_asset": "scenes/0179_840114.usdz",
+      "environment_hdr": "scenes/0179_840114.hdr"
+    },
+    "ai_001_007": {
+      "gs_asset_bytes": 19676450,
+      "environment_hdr_bytes": 329285,
+      "dome_intensity": 1470.0,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/ai_001_007.usdz",
+      "environment_hdr": "scenes/ai_001_007.hdr"
+    },
+    "ai_003_001": {
+      "gs_asset_bytes": 16276746,
+      "environment_hdr_bytes": 261168,
+      "dome_intensity": 1371.5,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/ai_003_001.usdz",
+      "environment_hdr": "scenes/ai_003_001.hdr"
+    },
+    "ai_004_001_motionplace1": {
+      "gs_asset_bytes": 27380325,
+      "environment_hdr_bytes": 360097,
+      "dome_intensity": 1720.2,
+      "gs_exposure_ev": 0.0,
+      "gs_asset": "scenes/ai_004_001_motionplace1.usdz",
+      "environment_hdr": "scenes/ai_004_001_motionplace1.hdr"
+    },
+    "ai_015_008_window": {
+      "gs_asset_bytes": 21398538,
+      "environment_hdr_bytes": 343349,
+      "dome_intensity": 956.4,
+      "gs_exposure_ev": 2.39,
+      "gs_asset": "scenes/ai_015_008_window.usdz",
+      "environment_hdr": "scenes/ai_015_008_window.hdr"
+    },
+    "ai_022_004": {
+      "gs_asset_bytes": 33731398,
+      "environment_hdr_bytes": 297039,
+      "dome_intensity": 785.7,
+      "gs_exposure_ev": 0.3,
+      "gs_asset": "scenes/ai_022_004.usdz",
+      "environment_hdr": "scenes/ai_022_004.hdr"
+    }
+  },
+  "tasks": {
+    "Upper-Body-Manipulation/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0636_841443",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0124_840027",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        }
+      ]
+    },
+    "Upper-Body-Manipulation/task2": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0170_840084",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0518_839988",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Upper-Body-Manipulation/task3": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        },
+        {
+          "scene_id": "0254_840831",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        },
+        {
+          "scene_id": "0289_840757",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        }
+      ]
+    },
+    "Upper-Body-Manipulation/task4": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        }
+      ]
+    },
+    "Upper-Body-Manipulation/task5": {
+      "camera_pitch_deg": 30.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0039_839888",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0192_840120",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0093_839966",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0022_840117",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Upper-Body-Manipulation/task6": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0744_841599",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0254_840831",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0673_841492",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0192_840120",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0039_839888",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0093_839966",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0022_840117",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task2": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0632_839937",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0150_840054",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0055_839910",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0139_840055",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -120
+          ]
+        },
+        {
+          "scene_id": "0104_839982",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0217_840181",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "scene_id": "0115_840003",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -110
+          ]
+        },
+        {
+          "scene_id": "0196_840121",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task3": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0150_840054",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0632_839937",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0139_840055",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            20
+          ]
+        },
+        {
+          "scene_id": "0055_839910",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0104_839982",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -80
+          ]
+        },
+        {
+          "scene_id": "0421_840022",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0115_840003",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task4": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0039_839888",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0192_840120",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0021_840074",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -70
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task5": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0632_839937",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0150_840054",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0139_840055",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0055_839910",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0104_839982",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0217_840181",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0115_840003",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0196_840121",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        }
+      ]
+    },
+    "Lower-Body-Control/task6": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0790_839960",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0031_839875",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0458_840515",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0170_840084",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -80
+          ]
+        },
+        {
+          "scene_id": "0025_840019",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            170
+          ]
+        },
+        {
+          "scene_id": "0518_839988",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -140
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            100
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task2": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0744_841599",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -160
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            10
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task3": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0664_841482",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0518_839988",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            80
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task4": {
+      "camera_pitch_deg": 50.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0253_840830",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0996_841990",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task5": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -120
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0254_840831",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0996_841990",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        }
+      ]
+    },
+    "Whole-Body-Coordination/task6": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0797_840122",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0415_840048",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0520_839896",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -70
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -70
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -100
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0797_840122",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0021_840074",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task2": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0170_840084",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0996_841990",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0025_840019",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            170
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0289_840757",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0673_841492",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task3": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task4": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task5": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -120
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Bimanual-Coordination/task6": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0758_839953",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0124_840027",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0031_839875",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task2": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0636_841443",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0970_841902",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task3": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0636_841443",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0970_841902",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0829_841616",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        },
+        {
+          "scene_id": "0678_841502",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task4": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0289_840757",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task5": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0790_839960",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0111_839997",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0501_840129",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0188_840119",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -120
+          ]
+        },
+        {
+          "scene_id": "0186_840106",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0037_839879",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0164_840080",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        }
+      ]
+    },
+    "Postural-Adaptation/task6": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0039_839888",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0421_840022",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0192_840120",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0179_840114",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            120
+          ]
+        },
+        {
+          "scene_id": "0518_839988",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task2": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0756_840012",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0058_839911",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0172_840091",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0128_840031",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0518_839988",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task3": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            30
+          ]
+        },
+        {
+          "scene_id": "0970_841902",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            150
+          ]
+        },
+        {
+          "scene_id": "0636_841443",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -170
+          ]
+        },
+        {
+          "scene_id": "0829_841616",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -30
+          ]
+        },
+        {
+          "scene_id": "0678_841502",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task4": {
+      "camera_pitch_deg": 30.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -170
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0970_841902",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0036_839878",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0087_839962",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task5": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0637_841444",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0679_841503",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        },
+        {
+          "scene_id": "0254_840831",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -120
+          ]
+        },
+        {
+          "scene_id": "0428_839921",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0920_841848",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0678_841502",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0586_840999",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task6": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "8accaba8bf7393a06a4fcceb2e72836d731dc9d66451724054bdaad25d9c7d10",
+      "scenes": [
+        {
+          "scene_id": "0044_839926",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0191_840178",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0759_839979",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -180
+          ]
+        },
+        {
+          "scene_id": "0584_840987",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            60
+          ]
+        },
+        {
+          "scene_id": "0345_840388",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "scene_id": "0458_840515",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "0636_841443",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "0180_840102",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            90
+          ]
+        }
+      ]
+    },
+    "Long-Horizon-Execution/task1": {
+      "camera_pitch_deg": 40.0,
+      "plan_id": "d53fc6f8ab92df13225c319be9eb6bc74ad9f0ecaf57749af19c3bf8ee3bc70f",
+      "scenes": [
+        {
+          "scene_id": "ai_001_007",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -150
+          ]
+        },
+        {
+          "scene_id": "ai_003_001",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -60
+          ]
+        },
+        {
+          "scene_id": "ai_004_001_motionplace1",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -10
+          ]
+        },
+        {
+          "scene_id": "ai_015_008_window",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            -130
+          ]
+        },
+        {
+          "scene_id": "ai_022_004",
+          "position_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation_xyz_deg": [
+            0,
+            0,
+            160
+          ]
+        }
+      ]
+    }
+  },
+  "camera_config": {
+    "version": 1,
+    "mode": "left",
+    "profile": "zed2i_2.1mm_vga",
+    "intrinsics": {
+      "width": 672,
+      "height": 376,
+      "fx": 267.0,
+      "fy": 267.0,
+      "cx": 336.0,
+      "cy": 188.0,
+      "view": "LEFT",
+      "rectified": true,
+      "distortion": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "camera_model": "ZED 2i",
+      "lens_mm": 2.1,
+      "resolution": "VGA",
+      "calibration_status": "nominal",
+      "source": "https://support.stereolabs.com/articles/8809264540-what-is-the-camera-focal-length-and-field-of-view"
+    },
+    "focal_scale_range": [
+      1,
+      1
+    ]
+  }
+}

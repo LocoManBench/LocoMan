@@ -24,10 +24,10 @@ from eval.sync_eval_mujoco_wbwam.protocol import wire_observation, validate_acti
 
 
 @pytest.mark.parametrize("model", ["gr00t", "wbwam"])
-def test_run_sh_is_the_single_evaluation_entry(model):
+def test_evaluation_entry_points(model):
     package = ROOT / f"eval/sync_eval_mujoco_{model}"
     entry = package / "run.sh"
-    assert list(package.glob("*.sh")) == [entry]
+    assert set(package.glob("*.sh")) == {entry, package / "run_gs.sh"}
     names = ["Bimanual-Coordination/task1", "Upper-Body-Manipulation/task1"]
     plan = subprocess.run(["bash", str(entry), "--dry-run", "--tasks", *names],
                           env={**os.environ, "SYNC_EVAL_PYTHON": sys.executable},

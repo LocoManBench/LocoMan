@@ -1,11 +1,11 @@
-# SONIC MuJoCo post-training
+# WB-WAM post-training on LocoMan
 
 [中文及完整操作示例](SONIC_MUJOCO_zh.md)
 
 This workspace adaptation uses the official WB-WAM architecture, pretrained experts, and video/action
-flow-matching losses. It reads `data/sonic_six_mujoco_left` directly as
-LeRobot v2.1, without modifying the dataset. It is a new SONIC action interface, not the official
-HumanoidArena reference-action recipe.
+flow-matching losses with the SONIC action interface. The launcher reads the recorded LeRobot v2.1
+videos from `data/sonic_six_isaacsim_left` by default. Set `DATASET_PATH=data/sonic_six_mujoco_left`
+to train on MuJoCo images instead.
 
 - Observation: current left RGB frame, letterboxed to 224×224; current 46-channel state ordered as
   left leg, right leg, waist, left arm, right arm, left hand, right hand, projected gravity.
@@ -13,7 +13,8 @@ HumanoidArena reference-action recipe.
   Actions retain native 50 Hz row alignment. State/token normalization uses the dataset q01/q99 with
   clipping and constant-channel handling; hands are not quantile-normalized.
 - Default horizon: 40 actions; 9 video frames at row offsets 0,5,...,40. All training windows contain
-  complete future supervision. The six-category release has 4,549 episodes and 2,392,151 eligible windows.
+  complete future supervision. The Isaac Sim set has 18,000 episodes and 10,140,688 eligible windows.
+  The MuJoCo set has 4,549 episodes and 2,392,151 eligible windows.
   All eligible data is used for training; no held-out evaluation is claimed. For the official longer
   temporal setting use `NUM_VIDEO_FRAMES=33 VIDEO_STRIDE=4` (128 actions).
 - Initialization: official pretrain step 037617. All backbone tensors must match exactly. Only the

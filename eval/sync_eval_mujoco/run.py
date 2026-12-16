@@ -1,12 +1,14 @@
 """Run and record one synchronous MuJoCo/SONIC episode."""
 import json
 import math
+from pathlib import Path
 import time
 import traceback
 
 import mujoco
 
 from .paths import STANDING_POSE
+from .gs_camera import GSCamera
 from .loop import run_loop
 from .physics import Physics, integer_steps
 from .recording import Trajectory, write_json
@@ -35,7 +37,7 @@ def warmup(physics, sonic, args, steps, trajectory=None):
     return {}
 
 
-def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera_setup=None):
+def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera_setup=None, gs_renderer=None):
     output.mkdir()
     (output / "chunks").mkdir()
     result = dict(scene=str(scene), status="error", reason="startup_error", valid_trial=False,
@@ -54,13 +56,22 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
                       physics_substeps=physics.substeps, warmup_steps=warmup_steps)
         if camera_setup is not None:
             result["camera"] = camera_setup(physics.model, physics.data, scene)
-        # The MJB records the actual camera used by this trial.
+        # Retain the calibrated camera in the MJB for trajectory diagnostics.
         trajectory = Trajectory(physics, output, warmup_steps)
         checker_options = dict(hold_seconds=args.success_hold, max_speed=args.max_object_speed)
         if args.position_tolerance is not None:
             checker_options["position_tolerance"] = args.position_tolerance
         checker = checker_type(physics.model, **checker_options)
-        camera = Camera(physics.model, args.camera_name, args.image_width, args.image_height)
+        if gs_renderer is None:
+            camera = Camera(physics.model, args.camera_name, args.image_width, args.image_height)
+        else:
+            binding = args.training_profile["gs_scenes"][Path(scene).parent.name].copy()
+            result["gs"] = binding
+            result["camera"].pop("headlight_frame")
+            result["camera"].update(near_m=.01, source="isaacsim_gs_training", projection_method="centered_pinhole")
+            print(f"  GS {binding['scene_id']} yaw={binding['gs_yaw_deg']}° "
+                  f"EV={binding['gs_exposure_ev']} dome={binding['dome_intensity']}", flush=True)
+            camera = GSCamera(gs_renderer, physics.model, scene, binding, result["camera"])
         result.update(warmup(physics, sonic, args, warmup_steps, trajectory))
         print(f"  Ready: SONIC {1/physics.control_dt:g} Hz, physics {physics.dt:g}s, "
               f"{physics.substeps} physics steps/control step; VLA every {args.exec_steps} control steps", flush=True)
@@ -73,6 +84,7 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
                                execute_steps=args.exec_steps, timeout_steps=timeout_steps,
                                fall_height=args.fall_height, fall_hold_steps=fall_steps, on_chunk=on_chunk,
                                record_chunks=getattr(args, "record_chunks", True),
+                               on_intermediate_frame=camera.advance if gs_renderer is not None else None,
                                log_every=getattr(args, "log_every", 1),
                                continue_after_success=getattr(args, "continue_after_success", False)))
         result["valid_trial"] = not args.smoke_test
@@ -106,14 +118,16 @@ def episode(scene, output, args, sonic, policy, builder, checker_type, *, camera
             except Exception as error:
                 result.update(status="error", valid_trial=False, trajectory_error=str(error))
         write_json(output / "result.json", result)
-        if trajectory is not None and not args.no_video and not interrupted and "trajectory_error" not in result:
+        if (trajectory is not None and not args.no_video and not interrupted and "trajectory_error" not in result
+                and not (gs_renderer is not None and result["status"] == "error")):
             print("  Physics finished; rendering recorded first/third-person videos.", flush=True)
             try:
                 result["videos"] = replay(output, fps=args.video_fps, width=args.video_width,
                                           height=args.video_height, camera_name=args.camera_name,
                                           image_width=args.image_width, image_height=args.image_height,
                                           lookat=args.third_lookat, azimuth=args.third_azimuth,
-                                          elevation=args.third_elevation, distance=args.third_distance)
+                                          elevation=args.third_elevation, distance=args.third_distance,
+                                          gs_renderer=gs_renderer)
             except Exception as error:
                 result["video_error"] = str(error)
                 (output / "video_error.log").write_text(traceback.format_exc())

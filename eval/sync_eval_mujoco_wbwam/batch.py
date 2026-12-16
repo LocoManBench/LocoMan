@@ -2,6 +2,7 @@
 import copy
 import signal
 
+from eval.sync_eval_mujoco import gs_bindings
 from eval.sync_eval_mujoco.dataset import profiles
 from eval.sync_eval_mujoco.gpus import select_gpus
 from eval.sync_eval_mujoco.task_ids import resolve_task, task_sort_key
@@ -15,7 +16,7 @@ def plan(argv=None, *, variant="sonic_1_1"):
     parser = run.argument_parser(variant)
     parser.add_argument("--tasks", nargs="+", default=["all"])
     parser.add_argument("--gpus", help="Comma-separated GPU indices (default: all visible GPUs)")
-    parser.add_argument("--workers-per-gpu", type=int, default=2)
+    parser.add_argument("--workers-per-gpu", type=int, default=1 if gs_bindings.enabled() else 2)
     parser.add_argument("--dry-run", action="store_true")
     parser.set_defaults(task=None, episodes=20, continue_on_error=True, server_port=0)
     args = run.parse_args(argv, parser=parser, resolve_task=False)

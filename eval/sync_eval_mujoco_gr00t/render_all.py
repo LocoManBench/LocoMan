@@ -21,6 +21,7 @@ import sys
 import threading
 import time
 
+from eval.sync_eval_mujoco import gs_bindings
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, LEFT_VIDEO_COMMENT, VIDEO_CRF, VIDEO_FPS
 from eval.sync_eval_mujoco.task_ids import task_sort_key
 
@@ -52,6 +53,8 @@ def write_json(path, value):
 
 def validate(episode, seconds):
     verified = []
+    gs = gs_bindings.replay_spec(episode)
+    comment = gs_bindings.video_comment(gs[1]) if gs else LEFT_VIDEO_COMMENT
     for name in NAMES:
         path = episode / name
         if not path.is_file() or path.stat().st_size < 1000:
@@ -63,7 +66,7 @@ def validate(episode, seconds):
         metadata = json.loads(probe.stdout)
         stream = metadata["streams"][0]
         duration = float(metadata["format"]["duration"])
-        if name == "first_person.mp4" and metadata["format"].get("tags", {}).get("comment") != LEFT_VIDEO_COMMENT:
+        if name == "first_person.mp4" and metadata["format"].get("tags", {}).get("comment") != comment:
             raise ValueError(f"Missing calibrated left-eye render metadata: {path}")
         expected_width = 2 * IMAGE_WIDTH if name.startswith("side_by_side") else IMAGE_WIDTH
         codec = "vp8" if name.endswith("webm") else "h264"
@@ -163,7 +166,7 @@ class Batch:
             reused = True
         except (ValueError, KeyError, IndexError, OSError, subprocess.SubprocessError):
             env = dict(os.environ, PYTHONPATH=str(ROOT), MUJOCO_GL="egl", PYOPENGL_PLATFORM="egl",
-                       MUJOCO_EGL_DEVICE_ID=str(gpu), OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
+                       MUJOCO_EGL_DEVICE_ID=str(gpu), LOCOMAN_RENDER_GPU=str(gpu), OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                        MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", PYTHONUNBUFFERED="1",
                        __EGL_VENDOR_LIBRARY_FILENAMES=str(ROOT / "eval/sync_eval_mujoco/egl_nvidia.json"))
             with log_path.open("a") as log:
@@ -276,8 +279,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--gpus", nargs="+", type=int, default=[0])
-    parser.add_argument("--workers-per-gpu", type=int, default=4)
-    parser.add_argument("--episode-timeout", type=float, default=600)
+    parser.add_argument("--workers-per-gpu", type=int, default=1 if gs_bindings.enabled() else 4)
+    parser.add_argument("--episode-timeout", type=float, default=2400 if gs_bindings.enabled() else 600)
     args = parser.parse_args()
     if args.workers_per_gpu < 1 or args.episode_timeout <= 0 or min(args.gpus) < 0:
         parser.error("GPU IDs must be nonnegative, workers and timeout must be positive")

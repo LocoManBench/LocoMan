@@ -16,6 +16,7 @@ import sys
 import time
 import traceback
 
+from eval.sync_eval_mujoco import gs_bindings
 from eval.sync_eval_mujoco.recording import write_json
 from eval.sync_eval_mujoco.report import batch_directory
 from eval.sync_eval_mujoco.server import set_parent_death_signal
@@ -87,6 +88,8 @@ def execute(args, tasks, package):
     print(f"Checkpoint: {args.checkpoint or '未指定'}", flush=True)
     for a, s in tasks:
         print(f"  {a.task_name}: {len(s)} scenes, timeout={a.timeout:g}s, {a.inference_hz:g}Hz", flush=True)
+        if gs_bindings.enabled() and args.dry_run:
+            print("    GS " + ", ".join(f"{k}={v}" for k, v in gs_bindings.scene_ids(a.training_profile).items()))
     if args.dry_run:
         return 0
     paths = importlib.import_module(package + ".paths")
@@ -94,9 +97,13 @@ def execute(args, tasks, package):
     output = (args.output or paths.PACKAGE / "results/all" / batch_directory(args.checkpoint, args.smoke_test)).resolve()
     output.mkdir(parents=True, exist_ok=False)
     print(f"Output: {output}", flush=True)
+    if gs_bindings.enabled():
+        gs_bindings.write_plan(output, ((a.task_name, a.training_profile) for a, _ in tasks))
     write_json(output / "config.json", dict(arguments=pack(args), package=package,
                tasks=[dict(task=a.task_name, timeout_seconds=a.timeout, prompt=a.language,
-                           scenes=[str(p) for p in s]) for a, s in tasks]))
+                           scenes=[str(p) for p in s],
+                           **({"gs_scenes": gs_bindings.scene_ids(a.training_profile)} if gs_bindings.enabled() else {}))
+                      for a, s in tasks]))
     processes, errors = [], {}
     code = 0
     try:

@@ -1,0 +1,281 @@
+--- a/apps/isaaclab.python.headless.kit
++++ b/apps/isaaclab.python.headless.kit
+@@ -16,5 +16,5 @@
+ app.folder = "${exe-path}/"
+ app.name = "Isaac-Sim"
+-app.version = "5.1.0"
++app.version = "6.0.0"
+
+ ##################################
+@@ -107,10 +107,4 @@
+ # Extensions
+ ###############################
+-[settings.exts."omni.kit.registry.nucleus"]
+-registries = [
+-    { name = "kit/default", url = "https://ovextensionsprod.blob.core.windows.net/exts/kit/prod/107/shared" },
+-    { name = "kit/sdk", url = "https://ovextensionsprod.blob.core.windows.net/exts/kit/prod/sdk/${kit_version_short}/${kit_git_hash}" },
+-    { name = "kit/community", url = "https://dw290v42wisod.cloudfront.net/exts/kit/community" },
+-]
+
+ [settings.app.extensions]
+@@ -207,8 +201,4 @@
+ # Load Isaac Lab extensions last
+ "isaaclab" = {order = 1000}
+-"isaaclab_assets" = {order = 1000}
+-"isaaclab_tasks" = {order = 1000}
+-"isaaclab_mimic" = {order = 1000}
+-"isaaclab_rl" = {order = 1000}
+
+ # Asset path
+--- a/apps/isaaclab.python.headless.rendering.kit
++++ b/apps/isaaclab.python.headless.rendering.kit
+@@ -23,4 +23,6 @@
+ "omni.kit.material.library" = {}
+ "omni.kit.viewport.rtx" = {}
++# Sim 6: Lab SimulationContext and Replicator require an active viewport API.
++"omni.kit.viewport.window" = {}
+
+ [settings.isaaclab]
+@@ -33,5 +35,5 @@
+ app.folder = "${exe-path}/"
+ app.name = "Isaac-Sim"
+-app.version = "5.1.0"
++app.version = "6.0.0"
+
+ ### FSD
+@@ -39,4 +41,7 @@
+ # Temporary, should be enabled by default in Kit soon
+ rtx.hydra.readTransformsFromFabricInRenderDelegate = true
++# Kit 110: geometry streaming can miss dynamic Fabric transforms during replay.
++# Documented session-only setting; retain the rest of UJITSO caching.
++UJITSO.geometry = false
+
+ # Disable print outs on extension startup information
+@@ -104,10 +109,4 @@
+ metricsAssembler.changeListenerEnabled = false
+
+-[settings.exts."omni.kit.registry.nucleus"]
+-registries = [
+-    { name = "kit/default", url = "https://ovextensionsprod.blob.core.windows.net/exts/kit/prod/107/shared" },
+-    { name = "kit/sdk", url = "https://ovextensionsprod.blob.core.windows.net/exts/kit/prod/sdk/${kit_version_short}/${kit_git_hash}" },
+-    { name = "kit/community", url = "https://dw290v42wisod.cloudfront.net/exts/kit/community" },
+-]
+
+ [settings.app.python]
+--- a/source/isaaclab/isaaclab/assets/articulation/articulation.py
++++ b/source/isaaclab/isaaclab/assets/articulation/articulation.py
+@@ -17,5 +17,5 @@
+ from prettytable import PrettyTable
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+ from pxr import PhysxSchema, UsdPhysics
+--- a/source/isaaclab/isaaclab/assets/articulation/articulation_data.py
++++ b/source/isaaclab/isaaclab/assets/articulation/articulation_data.py
+@@ -9,5 +9,5 @@
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+
+--- a/source/isaaclab/isaaclab/assets/deformable_object/deformable_object.py
++++ b/source/isaaclab/isaaclab/assets/deformable_object/deformable_object.py
+@@ -12,5 +12,5 @@
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+ from pxr import PhysxSchema, UsdShade
+--- a/source/isaaclab/isaaclab/assets/deformable_object/deformable_object_data.py
++++ b/source/isaaclab/isaaclab/assets/deformable_object/deformable_object_data.py
+@@ -4,9 +4,11 @@
+ # SPDX-License-Identifier: BSD-3-Clause
+
++from __future__ import annotations
++
+ import weakref
+
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+
+ import isaaclab.utils.math as math_utils
+--- a/source/isaaclab/isaaclab/assets/rigid_object/rigid_object.py
++++ b/source/isaaclab/isaaclab/assets/rigid_object/rigid_object.py
+@@ -13,5 +13,5 @@
+ import warp as wp
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+ from pxr import UsdPhysics
+--- a/source/isaaclab/isaaclab/assets/rigid_object/rigid_object_data.py
++++ b/source/isaaclab/isaaclab/assets/rigid_object/rigid_object_data.py
+@@ -8,5 +8,5 @@
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+
+ import isaaclab.utils.math as math_utils
+--- a/source/isaaclab/isaaclab/assets/rigid_object_collection/rigid_object_collection.py
++++ b/source/isaaclab/isaaclab/assets/rigid_object_collection/rigid_object_collection.py
+@@ -14,5 +14,5 @@
+ import warp as wp
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+ from pxr import UsdPhysics
+--- a/source/isaaclab/isaaclab/assets/rigid_object_collection/rigid_object_collection_data.py
++++ b/source/isaaclab/isaaclab/assets/rigid_object_collection/rigid_object_collection_data.py
+@@ -8,5 +8,5 @@
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+
+ import isaaclab.utils.math as math_utils
+--- a/source/isaaclab/isaaclab/envs/mdp/events.py
++++ b/source/isaaclab/isaaclab/envs/mdp/events.py
+@@ -23,5 +23,5 @@
+
+ import carb
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.utils.extensions import enable_extension
+ from pxr import Gf, Sdf, UsdGeom, Vt
+--- a/source/isaaclab/isaaclab/sensors/contact_sensor/contact_sensor.py
++++ b/source/isaaclab/isaaclab/sensors/contact_sensor/contact_sensor.py
+@@ -15,5 +15,5 @@
+
+ import carb
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+ from isaacsim.core.simulation_manager import SimulationManager
+ from pxr import PhysxSchema
+--- a/source/isaaclab/isaaclab/sensors/ray_caster/multi_mesh_ray_caster.py
++++ b/source/isaaclab/isaaclab/sensors/ray_caster/multi_mesh_ray_caster.py
+@@ -16,5 +16,5 @@
+ import warp as wp
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+
+ import isaaclab.sim as sim_utils
+--- a/source/isaaclab/isaaclab/sensors/ray_caster/ray_cast_utils.py
++++ b/source/isaaclab/isaaclab/sensors/ray_caster/ray_cast_utils.py
+@@ -10,5 +10,5 @@
+ import torch
+
+-import omni.physics.tensors.impl.api as physx
++import omni.physics.tensors.api as physx
+
+ from isaaclab.sim.views import XformPrimView
+--- a/source/isaaclab/isaaclab/sim/converters/mjcf_converter.py
++++ b/source/isaaclab/isaaclab/sim/converters/mjcf_converter.py
+@@ -7,14 +7,6 @@
+
+ import os
+-from typing import TYPE_CHECKING
+-
+-import omni.kit.commands
+-
+ from .asset_converter_base import AssetConverterBase
+ from .mjcf_converter_cfg import MjcfConverterCfg
+-
+-if TYPE_CHECKING:
+-    import isaacsim.asset.importer.mjcf
+-
+
+ class MjcfConverter(AssetConverterBase):
+@@ -46,4 +38,8 @@
+             cfg: The configuration instance for URDF to USD conversion.
+         """
++        # Sim 6's importer writes a package below this directory. Match the
++        # official IsaacLab develop converter so cached USD paths stay valid.
++        file_basename = os.path.splitext(os.path.basename(cfg.asset_path))[0]
++        cfg.usd_file_name = os.path.join(file_basename, f"{file_basename}.usda")
+         super().__init__(cfg=cfg)
+
+@@ -58,48 +54,21 @@
+             cfg: The configuration instance for MJCF to USD conversion.
+         """
+-        import_config = self._get_mjcf_import_config()
+-        file_basename, _ = os.path.basename(cfg.asset_path).split(".")
+-        omni.kit.commands.execute(
+-            "MJCFCreateAsset",
++        from isaacsim.asset.importer.mjcf import MJCFImporter, MJCFImporterConfig
++
++        # Based on IsaacLab develop's Sim 6 converter. The source scene is
++        # visual replay, so keep the caller's existing SimulationContext.
++        import_config = MJCFImporterConfig(
+             mjcf_path=cfg.asset_path,
+-            import_config=import_config,
+-            dest_path=self.usd_path,
+-            prim_path=f"/{file_basename}",
++            usd_path=self.usd_dir,
++            import_scene=False,
++            merge_mesh=False,
++            collision_from_visuals=False,
++            allow_self_collision=cfg.self_collision,
++            fix_base=cfg.fix_base,
++            link_density=cfg.link_density if cfg.link_density > 0.0 else None,
+         )
++        generated_usd_path = MJCFImporter(import_config).import_mjcf()
++        if not generated_usd_path or not os.path.isfile(generated_usd_path):
++            raise RuntimeError("The Sim 6 MJCF importer did not produce a USD asset")
++        self._usd_file_name = os.path.relpath(generated_usd_path, self.usd_dir)
+
+-    def _get_mjcf_import_config(self) -> isaacsim.asset.importer.mjcf._mjcf.ImportConfig:
+-        """Returns the import configuration for MJCF to USD conversion.
+-
+-        Returns:
+-            The constructed ``ImportConfig`` object containing the desired settings.
+-        """
+-
+-        _, import_config = omni.kit.commands.execute("MJCFCreateImportConfig")
+-
+-        # set the unit scaling factor, 1.0 means meters, 100.0 means cm
+-        # import_config.set_distance_scale(1.0)
+-        # set imported robot as default prim
+-        # import_config.set_make_default_prim(True)
+-        # add a physics scene to the stage on import if none exists
+-        # import_config.set_create_physics_scene(False)
+-        # set flag to parse <site> tag
+-        import_config.set_import_sites(True)
+-
+-        # -- instancing settings
+-        # meshes will be placed in a separate usd file
+-        import_config.set_make_instanceable(self.cfg.make_instanceable)
+-        import_config.set_instanceable_usd_path(self.usd_instanceable_meshes_path)
+-
+-        # -- asset settings
+-        # default density used for links, use 0 to auto-compute
+-        import_config.set_density(self.cfg.link_density)
+-        # import inertia tensor from urdf, if it is not specified in urdf it will import as identity
+-        import_config.set_import_inertia_tensor(self.cfg.import_inertia_tensor)
+-
+-        # -- physics settings
+-        # create fix joint for base link
+-        import_config.set_fix_base(self.cfg.fix_base)
+-        # self collisions between links in the articulation
+-        import_config.set_self_collision(self.cfg.self_collision)
+-
+-        return import_config
+--- a/source/isaaclab/isaaclab/sim/utils/prims.py
++++ b/source/isaaclab/isaaclab/sim/utils/prims.py
+@@ -869,5 +869,8 @@
+     has_physics_scene_api = prim.HasAPI(PhysxSchema.PhysxSceneAPI)
+     has_collider = prim.HasAPI(UsdPhysics.CollisionAPI)
+-    has_deformable_body = prim.HasAPI(PhysxSchema.PhysxDeformableBodyAPI)
++    # Sim 6 removed the legacy deformable schema. Rigid material binding still
++    # works; this isolated compatibility path does not migrate deformable assets.
++    deformable_body_api = getattr(PhysxSchema, "PhysxDeformableBodyAPI", None)
++    has_deformable_body = deformable_body_api is not None and prim.HasAPI(deformable_body_api)
+     has_particle_system = prim.IsA(PhysxSchema.PhysxParticleSystem)
+     if not (has_physics_scene_api or has_collider or has_deformable_body or has_particle_system):

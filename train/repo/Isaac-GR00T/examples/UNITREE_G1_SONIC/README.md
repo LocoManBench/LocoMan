@@ -30,13 +30,14 @@
 
 ## 在 LocoMan 训练
 
-在项目根目录执行环境安装和训练。默认数据集为 `data/sonic_six_mujoco_left`。启动器按官方配置冻结视觉主干和 LLM，训练 projector 和动作头。图像增广使用 color jitter，state dropout 为 0.2，使用百分位归一化、BF16 和余弦学习率。多卡训练使用 DeepSpeed ZeRO-2。
+在项目根目录执行环境安装和训练。默认读取 `data/sonic_six_isaacsim_left` 中的左目视频。启动器按官方配置冻结视觉主干和 LLM，训练 projector 和动作头。图像增广使用 color jitter，state dropout 为 0.2，使用百分位归一化、BF16 和余弦学习率。多卡训练使用 DeepSpeed ZeRO-2。
 
 ```bash
 bash train/setup_env.sh
-bash train/launcher_gr00t_n17_dlc.sh --dataset-path data/sonic_six_mujoco_left \
-  --output-dir results/training/gr00t_n17_g1_sonic_six_mujoco_left --batch-size 4
+bash train/launcher_gr00t_n17_dlc.sh --batch-size 4
 ```
+
+默认输出到 `results/training/gr00t_n17_g1_sonic_six_isaacsim_left/`。使用 MuJoCo 视频训练时，加上 `--dataset-path data/sonic_six_mujoco_left`。可用 `--output-dir` 指定输出目录。
 
 缺少的数据统计在 torchrun 前按官方格式准备。基础模型为 `models/gr00t/GR00T-N1.7-3B` 和 `models/gr00t/Cosmos-Reason2-2B`。分布式启动、SwanLab 个人首次登录和断点恢复见项目说明。[训练说明](../../../../../README.md#训练)
 

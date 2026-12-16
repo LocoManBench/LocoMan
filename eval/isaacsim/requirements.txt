@@ -1,0 +1,30 @@
+# Isolated RTX worker, CPython 3.12 on Linux x86_64
+--extra-index-url https://pypi.nvidia.com
+--extra-index-url https://download.pytorch.org/whl/cu128
+isaacsim[extscache]==6.0.0.1
+isaacsim-app==6.0.0.1
+isaacsim-asset==6.0.0.1
+isaacsim-replicator==6.0.0.1
+isaacsim-robot==6.0.0.1
+isaacsim-sensor==6.0.0.1
+mujoco==3.8.0
+mujoco-usd-converter==0.2.0
+tinyobjloader==2.0.0rc13
+usd-exchange==3.0.0
+warp-lang==1.17.0
+# Decode scene.nurec and composite opacity depth with the RTX sensor.
+msgpack==1.1.0
+scipy==1.17.0
+opencv-python-headless==4.13.0.90
+PyOpenGL==3.1.10
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+torchaudio==2.11.0+cu128
+# Isaac Lab is loaded from source, so its training dependencies are omitted.
+einops==0.8.2
+flatdict==4.1.0
+gymnasium==1.2.1
+h5py==3.16.0
+importlib-resources==7.1.0
+prettytable==3.3.0
+zipp==4.1.0

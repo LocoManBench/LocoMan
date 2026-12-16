@@ -1,11 +1,11 @@
-# WB-WAM 在本地 SONIC MuJoCo 数据上的后训练
+# WB-WAM 在 LocoMan 数据上的后训练
 
-对应LocoMan 项目的 `train/launcher_wbwam_mujoco.sh`。这是基于官方 WB-WAM 模型和损失的
+对应 LocoMan 项目的 `train/launcher_wbwam_mujoco.sh`。这是基于官方 WB-WAM 模型和损失的
 新动作空间适配，不等同于官方 HumanoidArena 的 40 维 reference-action 配置。
 
 ## 数据与初始化
 
-- 数据：`data/sonic_six_mujoco_left`，直接读取 LeRobot v2.1，不转换原数据。
+- 默认直接读取 `data/sonic_six_isaacsim_left` 中的 LeRobot v2.1 视频。设置 `DATASET_PATH=data/sonic_six_mujoco_left` 可使用 MuJoCo 图像训练。
 - 图像：当前 `observation.images.head_camera_left`，保持比例缩放并补黑边至 224×224。
 - 状态：46 维，依次为左腿 6、右腿 6、腰 3、左臂 7、右臂 7、左手 7、右手 7、projected gravity 3。
   关节来自 `observation.state`，重力来自 `observation.projected_gravity`。只使用当前时刻的状态。
@@ -41,6 +41,6 @@ bash train/launcher_wbwam_mujoco.sh --check-assets
 bash train/launcher_wbwam_mujoco.sh
 ```
 
-默认使用各节点全部可见 GPU，每卡 batch 为 1，梯度累积为 64。六类数据包含 4,549 条轨迹和 2,392,151 个可用训练窗口。文本缓存与评测共用 `eval/sync_eval_mujoco_wbwam/text_embeddings/`，增加新指令时可以用 `--prepare-text` 生成嵌入。
+默认使用各节点全部可见 GPU，每卡 batch 为 1，梯度累积为 64。Isaac Sim 训练集包含 18,000 条轨迹和 10,140,688 个可用训练窗口。MuJoCo 训练集包含 4,549 条轨迹和 2,392,151 个可用训练窗口。文本缓存与评测共用 `eval/sync_eval_mujoco_wbwam/text_embeddings/`，增加新指令时可以用 `--prepare-text` 生成嵌入。
 
 首次训练由主节点提示登录个人 SwanLab 账号。断点恢复使用 `--resume /path/to/checkpoints/state/step_XXXXXX`，保持原 GPU 总数和共享目录。[多机启动与日志](../../../../README.md#训练)

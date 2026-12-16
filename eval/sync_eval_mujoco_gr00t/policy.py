@@ -129,6 +129,10 @@ class RemotePolicy:
         self.client.reset()
 
     def infer(self, observation):
+        # The released GR00T checkpoint declares exactly one video input.
+        if "depth" in observation:
+            observation = dict(observation, video={"head_camera_left": observation["video"]["head_camera_left"]})
+            observation.pop("depth")
         if self.episode_seed is None:
             action, _ = self.client.get_action(observation)
         else:

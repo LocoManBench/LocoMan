@@ -9,6 +9,7 @@ import tempfile
 import mujoco
 import numpy as np
 
+from . import gs_bindings
 from .dataset import (CAMERA_FAR_M, CAMERA_NEAR_M, IMAGE_HEIGHT, IMAGE_WIDTH,
                       LEFT_VIDEO_COMMENT, VIDEO_CRF, VIDEO_FPS, set_camera_clipping)
 
@@ -82,9 +83,22 @@ class Camera:
         self.renderer.close()
 
 
+def depth_rgb(depth):
+    """Use the reference videos' logarithmic Turbo scale, near red and far violet."""
+    import cv2
+
+    valid = np.isfinite(depth) & (depth > 0.)
+    z = np.clip(np.where(valid, depth, 6.), .15, 6.)
+    indices = np.rint(np.log(6. / z) * (255. / np.log(6. / .15))).astype(np.uint8)
+    color = cv2.applyColorMap(indices, cv2.COLORMAP_TURBO)
+    color[~valid] = 0
+    return cv2.cvtColor(color, cv2.COLOR_BGR2RGB)
+
+
 def replay(episode_dir, *, fps=VIDEO_FPS, width=IMAGE_WIDTH, height=IMAGE_HEIGHT, camera_name="head_camera_left",
            image_width=IMAGE_WIDTH, image_height=IMAGE_HEIGHT, lookat=None, azimuth=135., elevation=-25., distance=3.,
-           overlay=None, video_prefix="", crf=VIDEO_CRF, web_compatible=False, webm_preview=False):
+           overlay=None, video_prefix="", crf=VIDEO_CRF, web_compatible=False, webm_preview=False, gs_renderer=None,
+           depth_video=False):
     """Load recorded states; never call mj_step and never contact a policy server."""
     import cv2
 
@@ -92,6 +106,12 @@ def replay(episode_dir, *, fps=VIDEO_FPS, width=IMAGE_WIDTH, height=IMAGE_HEIGHT
             or width % 2 or height % 2 or not 1 <= crf <= 51):
         raise ValueError("Video dimensions must be positive/even, fps positive, and CRF in [1, 51]")
     output = Path(episode_dir)
+    gs = gs_bindings.replay_spec(output)
+    if depth_video and not gs:
+        raise ValueError("--depth-video requires Isaac Sim GS replay. Use run_gs.sh render.")
+    if gs and (overlay is not None or camera_name != "head_camera_left"
+               or (image_width, image_height) != (IMAGE_WIDTH, IMAGE_HEIGHT)):
+        raise ValueError("GS replay requires the native head_camera_left at 672x376 without a MuJoCo overlay")
     model = mujoco.MjModel.from_binary_path(str(output / "model.mjb"))
     data = mujoco.MjData(model)
     with np.load(output / "trajectory.npz", allow_pickle=False) as trajectory:
@@ -118,31 +138,61 @@ def replay(episode_dir, *, fps=VIDEO_FPS, width=IMAGE_WIDTH, height=IMAGE_HEIGHT
     left_codec = [*codec, "-sws_flags", "bilinear", "-thread_type", "slice"]
     if (camera_name == "head_camera_left" and overlay is None
             and (image_width, image_height, crf) == (IMAGE_WIDTH, IMAGE_HEIGHT, VIDEO_CRF)):
-        left_codec += ["-metadata", f"comment={LEFT_VIDEO_COMMENT}"]
+        comment = gs_bindings.video_comment(gs[1]) if gs else LEFT_VIDEO_COMMENT
+        left_codec += ["-metadata", f"comment={comment}"]
     preview_codec = codec
     if web_compatible:
         preview_codec = [*codec, "-profile:v", "baseline", "-bf", "0", "-refs", "1", "-g", str(2 * fps)]
     log_name = f"{video_prefix}ffmpeg.log"
     log = (output / log_name).open("w")
+    owned_renderer = None
     try:
-        cameras.append(Camera(model, camera_name, image_width, image_height))
+        if gs:
+            from .gs_camera import GSCamera, Renderer
+            if gs_renderer is None:
+                gs_renderer = owned_renderer = Renderer("cuda:0", output)
+            cameras.append(GSCamera(gs_renderer, model, *gs))
+        else:
+            cameras.append(Camera(model, camera_name, image_width, image_height))
         cameras.append(Camera(model, width=width, height=height, third_person=True,
                               lookat=lookat, azimuth=azimuth, elevation=elevation, distance=distance))
-        for camera, name in zip(cameras, video_names[:2]):
-            options = preview_codec if camera.third_person else left_codec
+
+        def start_encoder(name, frame_width, options):
             encoders.append(subprocess.Popen([
-                "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "rawvideo",
-                "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps),
+                "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-filter_threads", "1", "-f", "rawvideo",
+                "-pix_fmt", "rgb24", "-s", f"{frame_width}x{height}", "-r", str(fps),
                 "-i", "pipe:0", *options, str(staging / name)],
                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log))
+
+        start_encoder(video_names[0], width, left_codec)
+        start_encoder(video_names[1], width, preview_codec)
+        if depth_video:
+            # Match the colour matrix and range of the benchmark's RGB-D previews.
+            depth_codec = [*preview_codec, "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709",
+                           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                           "-color_range", "tv", "-metadata",
+                           f"comment=3DGS {gs[1]['scene_id']} + RTX, left optical Z, Turbo log 0.15 to 6 m"]
+            for label, frame_width in (("depth", width), ("rgb_depth", width * 2)):
+                video_names.append(f"{video_prefix}{label}.mp4")
+                start_encoder(video_names[-1], frame_width, depth_codec)
         for frame, index in enumerate(indices):
             mujoco.mj_setState(model, data, states[index], spec)
             mujoco.mj_forward(model, data)
             extra_labels = overlay.prepare_frame(index, data) if overlay is not None else []
             for camera, encoder in zip(cameras, encoders):
-                rgb = camera.render(data, draw=overlay.draw) if overlay is not None else camera.render(data)
+                if depth_video and not camera.third_person:
+                    observation = camera.render_observation(data)
+                    rgb = observation["head_camera_left"]
+                    color = depth_rgb(observation["depth_head_camera_left"])
+                    if color.shape[:2] != (height, width):
+                        color = cv2.resize(color, (width, height), interpolation=cv2.INTER_NEAREST)
+                else:
+                    rgb = camera.render(data, draw=overlay.draw) if overlay is not None else camera.render(data)
                 if rgb.shape[:2] != (height, width):
                     rgb = cv2.resize(rgb, (width, height), interpolation=cv2.INTER_AREA)
+                if depth_video and not camera.third_person:
+                    encoders[2].stdin.write(color.tobytes())
+                    encoders[3].stdin.write(np.hstack((rgb, color)).tobytes())
                 if camera.third_person or overlay is not None:
                     shown_time = 0. if abs(times[index]) < 1e-8 else times[index]
                     label = ("third" if camera.third_person else "first") + f" | sim {shown_time:.2f}s"
@@ -191,6 +241,8 @@ def replay(episode_dir, *, fps=VIDEO_FPS, width=IMAGE_WIDTH, height=IMAGE_HEIGHT
                 encoder.stdin.close()
         for camera in cameras:
             camera.close()
+        if owned_renderer is not None:
+            owned_renderer.close()
         log.close()
         temporary.cleanup()
 
@@ -203,6 +255,8 @@ def argument_parser():
     parser.add_argument("--width", type=int, default=IMAGE_WIDTH)
     parser.add_argument("--height", type=int, default=IMAGE_HEIGHT)
     parser.add_argument("--camera-name", default="head_camera_left")
+    parser.add_argument("--depth-video", action="store_true",
+                        help="Also render depth.mp4 and rgb_depth.mp4 from GS and RTX depth")
     parser.add_argument("--image-width", type=int, default=IMAGE_WIDTH)
     parser.add_argument("--image-height", type=int, default=IMAGE_HEIGHT)
     parser.add_argument("--lookat", type=float, nargs=3)

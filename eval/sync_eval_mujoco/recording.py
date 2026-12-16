@@ -105,4 +105,5 @@ def observation_arrays(observation):
     arrays = {"q": observation["q"], "timestamps": observation["timestamps"]}
     arrays.update({"state_"+k: v for k, v in observation["state"].items()})
     arrays.update({"video_"+k: v for k, v in observation["video"].items()})
+    arrays.update({"depth_"+k: v for k, v in observation.get("depth", {}).items()})
     return arrays

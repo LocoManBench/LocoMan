@@ -23,6 +23,8 @@ PROMPT_TEMPLATE = (
 SIX_CATEGORY_QUANTILES = "702472dbf1ee499c475182d5fb2b4f39e34769e4284cdef493d98f32791dc753"
 # Same channels in data/sonic_six_mujoco_left/meta/stats.json.
 MUJOCO_LEFT_QUANTILES = "df27c3f21799f883d4a821bbc5e19e64b6a847b11ca4580ae608a6db20ff003b"
+# Same channels in data/sonic_six_isaacsim_left/meta/stats.json.
+ISAACSIM_LEFT_QUANTILES = "e1b9ba2d154352e295ed085cd24692276d9d8890916a1b4fd3a686db0049781c"
 
 
 class Checkpoint(NamedTuple):
@@ -100,6 +102,10 @@ def validate(checkpoint, variant=None, *, prompts=None):
     elif training_source.parts[-2:] == ("sonic_six_categories_500_20261204", "lerobot"):
         dataset = training_source.parent.name
         expected_quantiles = SIX_CATEGORY_QUANTILES
+    elif (training_source.name in {"sonic_six_isaacsim_left", "sonic_fpv_task_bound_20261210"}
+          or training_source.parts[-2:] == ("sonic_fpv_task_bound_20261210", "lerobot")):
+        dataset = "sonic_six_isaacsim_left"
+        expected_quantiles = ISAACSIM_LEFT_QUANTILES
     elif (training_source.name == "sonic_six_mujoco_left"
           or training_source.parts[-2:] == ("sonic_six_mujoco_left", "lerobot")):
         dataset = "sonic_six_mujoco_left"

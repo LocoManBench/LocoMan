@@ -10,11 +10,12 @@ PYTHON_BIN="${WBWAM_PYTHON:-${WBWAM_ENV_DIR:-$SCRIPT_DIR/.venv-wbwam}/bin/python
 source "$SCRIPT_DIR/scripts/distributed.sh"
 
 # SONIC training defaults.
-DATASET_PATH="${DATASET_PATH:-$GR00T_WORK_ROOT/data/sonic_six_mujoco_left}"
+DATASET_PATH="${DATASET_PATH:-$GR00T_WORK_ROOT/data/sonic_six_isaacsim_left}"
 BASE_MODEL_PATH="${BASE_MODEL_PATH:-$GR00T_WORK_ROOT/models/wbwam/base}"
 INITIAL_CHECKPOINT="${INITIAL_CHECKPOINT:-$GR00T_WORK_ROOT/models/wbwam/pretrain/step_037617.pt}"
 TEXT_CACHE_PATH="${TEXT_CACHE_PATH:-$GR00T_WORK_ROOT/eval/sync_eval_mujoco_wbwam/text_embeddings}"
-OUTPUT_DIR="${OUTPUT_DIR:-$GR00T_WORK_ROOT/results/training/wbwam_sonic_six_mujoco_left}"
+dataset="${DATASET_PATH%/}"
+OUTPUT_DIR="${OUTPUT_DIR:-$GR00T_WORK_ROOT/results/training/wbwam_${dataset##*/}}"
 # Microbatch and accumulation target the local RTX 4090s.
 BATCH_PER_GPU="${BATCH_PER_GPU:-1}"
 GRAD_ACCUM="${GRAD_ACCUM:-64}"
@@ -32,7 +33,7 @@ RESUME_FROM="${RESUME_FROM:-}"
 TEXT_DEVICE="${TEXT_DEVICE:-auto}"
 # Global rank 0 creates the SONIC training experiment.
 SWANLAB_MODE="${SWANLAB_MODE:-cloud}" # cloud / offline / disabled
-SWANLAB_PROJECT="${SWANLAB_PROJECT:-wbwam-g1-sonic-mujoco}"
+SWANLAB_PROJECT="${SWANLAB_PROJECT:-wbwam-g1-sonic}"
 SWANLAB_WORKSPACE="${SWANLAB_WORKSPACE:-}"
 SWANLAB_RUN_NAME="${SWANLAB_RUN_NAME:-}"
 
@@ -61,6 +62,8 @@ Usage: bash launcher_wbwam_mujoco.sh [options]
   -h, --help
 
 Run bash train/launcher_wbwam_mujoco.sh from LocoMan.
+DATASET_PATH defaults to data/sonic_six_isaacsim_left. Set it to
+data/sonic_six_mujoco_left to train on MuJoCo images.
 For distributed jobs, run this script once per node with shared data and outputs.
 NUM_GPUS/NNODES/NODE_RANK override NPROC_PER_NODE/WORLD_SIZE/RANK from DLC.
 

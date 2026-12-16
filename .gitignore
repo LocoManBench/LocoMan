@@ -14,7 +14,7 @@ credentials/
 .env
 .env.*
 !.env.example
-# Release assets are distributed through Google Drive.
+# Release assets are distributed through Hugging Face and ModelScope.
 /data/
 /mujoco/
 /sonic/

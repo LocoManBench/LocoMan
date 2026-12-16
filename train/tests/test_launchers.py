@@ -19,6 +19,23 @@ def launch(script, *args, **settings):
 
 
 class LauncherTests(unittest.TestCase):
+    def test_default_training_data_and_mujoco_override(self):
+        for dataset in ("sonic_six_isaacsim_left", "sonic_six_mujoco_left"):
+            with self.subTest(dataset=dataset):
+                path = TRAIN.parent / "data" / dataset
+                output = TRAIN.parent / "results/training"
+                use_mujoco = dataset == "sonic_six_mujoco_left"
+                options = ["--dataset-path", f"data/{dataset}"] if use_mujoco else []
+                groot = launch(GR00T, *options, GROOT_TRAIN_MODE="dry-run", CUDA_VISIBLE_DEVICES="0")
+                args = shlex.split(groot.splitlines()[-1])
+                self.assertEqual(args[args.index("--dataset-path") + 1], str(path))
+                self.assertEqual(args[args.index("--output-dir") + 1], str(output / f"gr00t_n17_g1_{dataset}"))
+                settings = {"DATASET_PATH": f"data/{dataset}"} if use_mujoco else {}
+                wbwam = launch(WBWAM, "--dry-run", CUDA_VISIBLE_DEVICES="0", **settings)
+                args = shlex.split(wbwam.splitlines()[-1])
+                self.assertIn(f'data.root="{path}"', args)
+                self.assertIn(f'output_dir="{output}/wbwam_{dataset}"', args)
+
     def test_gr00t_public_options_and_per_gpu_batch(self):
         help_line = launch(GR00T, "--help").splitlines()[0]
         self.assertEqual(help_line.split(" [")[1:], [

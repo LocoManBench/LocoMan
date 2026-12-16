@@ -52,6 +52,12 @@ for argument in "$@"; do
             ;;
     esac
 done
+# The GS policy camera runs in its own Kit process. Only the optional
+# third-person replay still needs a MuJoCo OpenGL context.
+if [[ -n "${LOCOMAN_GS_ROOT:-}" && "${2:-}" != *render* && " $* " != *" --video "* && " $* " != *" --videos "* ]]; then
+    export MUJOCO_GL=disable
+    exec "$python" "$@"
+fi
 if [[ "${MUJOCO_GL:-auto}" != osmesa && -f /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 ]]; then
     export __EGL_VENDOR_LIBRARY_FILENAMES="${__EGL_VENDOR_LIBRARY_FILENAMES:-$root/eval/sync_eval_mujoco/egl_nvidia.json}"
 fi

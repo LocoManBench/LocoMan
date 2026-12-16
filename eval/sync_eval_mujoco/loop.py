@@ -10,7 +10,7 @@ from .recording import observation_arrays, write_npz
 
 def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
              execute_steps, timeout_steps, fall_height, fall_hold_steps, on_chunk=None,
-             record_chunks=True, log_every=1, continue_after_success=False):
+             record_chunks=True, log_every=1, continue_after_success=False, on_intermediate_frame=None):
     policy.reset()
     start_time, start_physics = physics.data.time, physics.physics_steps
     executed, chunk_id, fall_ticks = 0, 0, 0
@@ -22,8 +22,12 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
         physics_before = physics.physics_steps
         captured_time = float(physics.data.time)
         # Both image and proprioception are read with physics at this exact boundary.
-        rgb = camera.render(physics.data)
+        frame = camera.render_observation(physics.data) if hasattr(camera, "render_observation") else None
+        rgb = camera.render(physics.data) if frame is None else frame["head_camera_left"]
         observation = builder.build(rgb, physics.state(), captured_time)
+        if frame is not None:
+            observation["video"]["head_camera_right"] = frame["head_camera_right"][None, None]
+            observation["depth"] = {"head_camera_left": frame["depth_head_camera_left"][None, None]}
         if record_chunks or chunk_id == 0:
             arrays = observation_arrays(observation)
             request_path = trajectory.output / "chunks" / f"{chunk_id:06d}_observation.npz"
@@ -81,6 +85,10 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
                 if fall_ticks >= fall_hold_steps:
                     reason = "robot_fell"
                     break
+                # Keep RTX temporal history at the training rate (50 Hz). The
+                # next query renders its own frame at the exact chunk boundary.
+                if on_intermediate_frame and index+1 < execute_steps and executed < timeout_steps:
+                    on_intermediate_frame(physics.data)
             if executed == timeout_steps and reason is None:
                 reason = "timeout"
         finally:

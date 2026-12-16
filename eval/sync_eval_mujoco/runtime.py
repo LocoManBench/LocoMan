@@ -74,7 +74,11 @@ def select_backend(requested, *, environ=None, python=None):
 
 def rendering_info():
     """Metadata inherited from the launcher, suitable for config.json."""
-    return json.loads(os.environ.get("LOCOMAN_RENDER_INFO", "{}"))
+    info = json.loads(os.environ.get("LOCOMAN_RENDER_INFO", "{}"))
+    if os.environ.get("LOCOMAN_GS_ROOT"):
+        return dict(backend="isaacsim_gs", physics="mujoco", asset_root=os.path.realpath(os.environ["LOCOMAN_GS_ROOT"]),
+                    third_person=info or None)
+    return info
 
 
 def main(argv=None):

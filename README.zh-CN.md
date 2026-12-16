@@ -34,84 +34,338 @@
   <a href="https://zhutengjie.github.io/LocoMan_page/"><strong>Project Website</strong></a>
   &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2612.01678"><strong>arXiv Paper</strong></a>
   &nbsp;·&nbsp; <a href="https://huggingface.co/datasets/Zhutengjie/LocoMan"><strong>Hugging Face</strong></a>
-  &nbsp;·&nbsp; <a href="https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing"><strong>Google Drive</strong></a>
 </p>
 
 <p align="center">
   <a href="./teaser.pdf"><img src="./assets/teaser.png" width="100%" alt="LocoMan paper overview showing humanoid tasks, the evaluation leaderboard, motion diversity and zero-shot transfer to a real robot."></a>
 </p>
 
-## News
-
-- **2026 年 12 月** — 发布了**六个类别共 36 个任务**的原始演示轨迹和 LeRobot 格式的 MuJoCo 第一视角观测，并提供各评测场景的任务成功判定脚本。[下载本次发布的数据](#数据下载与目录结构)
-
-## 待办清单
-
-- ☐ 5. 发布在 Isaac Sim 中渲染的全部数据及配套评测代码。
-- ☐ 4. 发布 36 个任务的 Isaac Sim 数据。
-- ☐ 3. 发布全部 121 个任务的数据，以及其中 36 个任务的 Isaac Sim 评测代码。
-- ✅ 2. 发布 26 个 MuJoCo 任务的策略检查点。
-- ✅ 1. 发布 36 个任务的数据及对应的 MuJoCo 评测代码。
-
 ## 项目简介
 
-LocoMan 是研究人形机器人如何利用自身全身运动特性进行loco-mani的Dataset和BenchMark，总共涵盖了121个任务，按照对身体运动要求被分成了六大类。本仓库目前提供：
+LocoMan 是一个面向人形机器人全身移动操作的数据集与评测基准，研究机器人如何协调行走、姿态调整和物体操作。项目涵盖**六大类、121 个任务**。[50 Hz CSV 轨迹集](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/data/LocoMan_all)包含全部 121 个任务的 14,573 条录制。其中 **36 个任务**还提供可回放的场景快照、第一视角视频和自动评分脚本。
 
-1. **可回放的原始轨迹。** 每条录制都包含一份 MuJoCo 场景快照和一份 CSV 轨迹，记录机器人与物体的运动。场景内置该任务标定好的头部左目相机，可直接回放第一视角。
-2. **MuJoCo 渲染的 LeRobot 数据。** LeRobot v2.1 数据集包含 4,549 条轨迹，共 2,574,111 帧，采样频率为 50 Hz。每条轨迹包含第一视角 RGB 图像、机器人状态、SONIC 动作和语言指令。
-3. **训练、推理与自动评测。** 仓库提供 GR00T N1.7 和 WB-WAM 在同一数据集上的微调示例。评测时，策略接收 MuJoCo 的当前相机图像和机器人状态，由 SONIC 1.1 控制器执行动作。两个模型在每个任务上使用相同的 20 个固定初始场景，**每个模型共评测 720 场**。
+**训练和评测默认使用 Isaac Sim 渲染的图像。** GR00T N1.7 和 WB-WAM 训练时读取已录制的左目 RGB、机器人状态、SONIC 动作和语言指令。评测时，Isaac Sim 将机器人和任务物体渲染到三维高斯泼溅（3DGS）背景中。两种评测模式都由 MuJoCo 负责物理仿真，并通过 SONIC 1.1 控制器执行动作。
+
+[数据下载](#数据下载与目录结构) · [训练](#训练) · [Isaac Sim 评测](#isaac-sim-评测) · [MuJoCo 评测](#mujoco-评测) · [轨迹回放](#原始轨迹回放)
+
+| LeRobot v2.1 训练集 | 任务数 | 轨迹数 | 总帧数（50 Hz） |
+| --- | ---: | ---: | ---: |
+| Isaac Sim + 3DGS（默认） | 36 | 18,000 | 10,860,688 |
+| MuJoCo | 36 | 4,549 | 2,574,111 |
+
+Isaac Sim 训练集每个任务包含 500 条轨迹，部分轨迹来自同一条原始录制在不同背景下的渲染。两种评测模式使用相同的初始场景，每个任务 20 场，**每个策略共评测 720 场**。
+
+## 最新进展
+
+- **2026 年 12 月 16 日** — 发布[全部 121 个任务的 CSV 轨迹](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/data/LocoMan_all)，以及使用 Isaac Sim 图像训练的 [WB-WAM 第 15,000 步权重](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models/wbwam/wbwam_sonic_six_isaacsim_left/checkpoints/state/step_015000)。
+- **2026 年 12 月 14 日** — 发布 18,000 条 Isaac Sim 训练轨迹、65 个 GS 背景及配套的 HDR 环境光。[Isaac Sim 评测](#isaac-sim-评测)支持同步读取双目 RGB 和左目深度图。
+- **2026 年 12 月** — 发布 36 个任务的[可回放演示](#原始轨迹回放)、MuJoCo 训练图像和 [MuJoCo 评测代码](#mujoco-评测)。
+
+后续计划将渲染训练集和 Isaac Sim 评测扩展到全部 121 个任务。
 
 ## 数据下载与目录结构
 
-原始数据和训练资源分布在四个目录中，共 62,496 个文件，合计 115.2 GB，可从 Hugging Face 或 Google Drive 下载。从 Hugging Face 下载全部目录时，还会下载两套微调后的推理权重（18.96 GB）。先克隆代码，再从仓库根目录运行后续命令。[Hugging Face 数据集](https://huggingface.co/datasets/Zhutengjie/LocoMan) · [Google Drive](https://drive.google.com/drive/folders/1VSfycQ6iNaoTe6nPKhNxd_BC05ldmFKb?usp=sharing)
+安装 Git LFS，克隆代码，之后在仓库根目录执行命令。数据、场景资产和模型权重统一从 [Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan) 下载。Git LFS 用于获取 WB-WAM 预先计算的任务文本嵌入。
 
 ```bash
 git clone https://github.com/LocoManBench/LocoMan.git
 cd LocoMan
+git lfs install --local
+git lfs pull --include="eval/sync_eval_mujoco_wbwam/text_embeddings/*.pt"
+python -m pip install -U huggingface_hub
 ```
 
-运行以下命令可从 Hugging Face 下载全部四个目录。
+**按用途下载即可。** 想直接测试已发布的 WB-WAM 权重，请跳到 [Isaac Sim 评测](#isaac-sim-评测)。需要微调模型，请看[训练](#训练)。两个章节都提供了按需下载命令，均无需下载完整的 CSV 轨迹集。
+
+<details>
+<summary>完整的 36 任务基准，包含两套训练数据、评测资产和模型权重</summary>
 
 ```bash
-python -m pip install huggingface_hub
-hf download Zhutengjie/LocoMan --repo-type dataset --include '*/*' --local-dir .
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include '*/*' --exclude 'data/LocoMan_all/*'
+(cd models && sha256sum -c SHA256SUMS)
 ```
 
-只下载 LeRobot 数据集时，将筛选参数改为 `--include 'data/sonic_six_mujoco_left/*'`。
+完整下载后，可跳过训练、评测和回放章节中的各条 `hf download` 命令。
 
-如使用 Google Drive，解压后将四个目录放在 `train/` 和 `eval/` 旁边。可运行 `(cd models && sha256sum -c SHA256SUMS)` 校验模型文件。
+</details>
+
+<details>
+<summary>全部 121 个任务的 CSV 轨迹（206.37 GB）</summary>
+
+这批数据共 7,737,166 帧，采样频率为 50 Hz，包含[任务清单](https://huggingface.co/datasets/Zhutengjie/LocoMan/blob/main/data/LocoMan_all/task_manifest.json)和校验文件。场景快照和视频由 36 任务基准单独提供。
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'data/LocoMan_all/*'
+(cd data/LocoMan_all && sha256sum -c SHA256SUMS)
+```
+
+</details>
 
 ```text
 LocoMan/
-├── data/                          # 演示数据与评测场景
-│   ├── raw_trajectories/          # 原始轨迹
-│   ├── sonic_six_mujoco_left/     # LeRobot 数据
-│   └── eval_tasks_six_categories/ # 测试场景
-├── mujoco/                        # 机器人与场景资产
+├── data/
+│   ├── sonic_six_isaacsim_left/   # 默认左目训练集
+│   ├── isaacsim_gs/               # G1 USD 模型、65 个 USDZ 背景及配套 HDR
+│   ├── eval_tasks_six_categories/ # 36 个任务，每个任务 20 个初始场景
+│   ├── sonic_six_mujoco_left/     # 可选的 MuJoCo 训练集
+│   ├── raw_trajectories/          # 36 个任务的原始轨迹和场景快照
+│   └── LocoMan_all/               # 全部 121 个任务的 CSV 轨迹
+├── mujoco/                        # 共用的物理模型与场景资产
 ├── sonic/                         # SONIC 控制器及许可证
-├── models/                        # GR00T 和 WB-WAM 的训练与推理权重
+├── models/                        # GR00T 和 WB-WAM 权重
 ├── train/                         # 训练启动脚本与源码
-├── eval/                          # 策略推理、评分、回放与可视化
+├── eval/                          # 评测、评分和回放
 └── setup_env.sh
 ```
 
-每个类别都从 `task1` 开始编号。匹配原始录制与评测任务时，请使用包含类别的完整任务名，例如 `Upper-Body-Manipulation/task3`。在 LeRobot 数据集中，`meta/episodes.jsonl` 的 `task_id` 和 `source_recording` 字段记录了每条轨迹对应的任务和原始录制。
+CSV 任务清单使用 1 至 121 的全局编号。评测基准在每个类别内从 `task1` 重新编号，请使用包含类别的完整任务名，例如 `Upper-Body-Manipulation/task3`。两套训练集都在 `meta/episodes.jsonl` 中用 `task_id` 和 `source_recording` 关联任务与原始录制。由于两个任务共用一条指令，36 个任务共对应 35 条语言指令。
 
 ## 环境安装
 
-训练与策略推理需要支持 BF16 的 NVIDIA GPU。在 x86-64 架构的 Ubuntu 22.04 或 24.04 服务器上，先安装兼容 CUDA 12.8 的 NVIDIA 驱动，再运行以下命令。安装脚本会创建所需的 Python 环境，遇到缺失的系统包时会调用 `sudo` 安装。多机训练时，每个节点都需要执行环境安装。
+建议使用 x86-64 架构的 Ubuntu 22.04 或 24.04 服务器，安装兼容 CUDA 12.8 的 NVIDIA 驱动。训练和推理需要支持 BF16 的 GPU，Isaac Sim 渲染还需要支持 Vulkan 的 RTX 显卡。安装脚本会创建 Python 环境，缺少系统包时会调用 `sudo`。多机训练时，每个节点都要安装环境。
+
+| 用途 | 安装命令 |
+| --- | --- |
+| 训练和两种评测模式 | `bash setup_env.sh` |
+| 仅训练 | `bash train/setup_env.sh` |
+| Isaac Sim 评测，含策略服务 | `bash eval/setup_isaacsim.sh` |
+| 仅 MuJoCo 评测 | `bash eval/setup_env.sh` |
+| 训练和 MuJoCo 评测 | `bash setup_env.sh --mujoco` |
+| 仅回放和导出视频 | `bash eval/setup_env.sh --sim-only` |
+
+按需选择一种安装方式。后续章节会列出分步安装命令，已有对应环境时可以跳过。启动 Isaac Sim 前请阅读[渲染环境设置](#isaac-sim-评测)。
+
+## 训练
+
+### Isaac Sim 训练数据（默认）
+
+两个训练脚本默认读取 `data/sonic_six_isaacsim_left`（101.0 GB）。视频已包含渲染好的左目图像，训练时无需安装 Isaac Sim 或下载 GS 场景。
 
 ```bash
-bash setup_env.sh
-git lfs install --local
-git lfs pull --include="eval/sync_eval_mujoco_wbwam/text_embeddings/*.pt"
+bash train/setup_env.sh
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'data/sonic_six_isaacsim_left/*'
 ```
 
-Git LFS 用于下载 WB-WAM 预先计算的任务文本嵌入。只做训练时可运行 `bash train/setup_env.sh`，只做策略评测时可运行 `bash eval/setup_env.sh`，只需回放和导出视频时可运行 `bash eval/setup_env.sh --sim-only`。各启动脚本会自动选择对应的 Python 环境。在支持图形渲染的 NVIDIA 服务器上，MuJoCo 使用 EGL 进行渲染。
+选择一种策略进行训练。脚本默认使用全部可见 GPU，批量大小按单张 GPU 计算。Slurm 和 DLC 多机任务需要共享数据、模型和输出目录。首次使用时登录个人 SwanLab 账号，或设置 `SWANLAB_MODE=offline` 在本地记录日志。
+
+**WB-WAM** 使用 Wan 基础模型和 WB-WAM 预训练权重。为兼容已有命令，启动脚本保留了原文件名。默认输出目录为 `results/training/wbwam_sonic_six_isaacsim_left/`。
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'models/wbwam/base/*' --include 'models/wbwam/pretrain/*'
+bash train/launcher_wbwam_mujoco.sh --check-data
+BATCH_PER_GPU=1 bash train/launcher_wbwam_mujoco.sh
+```
+
+**GR00T N1.7** 使用 GR00T-N1.7-3B 和 Cosmos-Reason2-2B。默认输出目录为 `results/training/gr00t_n17_g1_sonic_six_isaacsim_left/`。
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'models/gr00t/GR00T-N1.7-3B/*' --include 'models/gr00t/Cosmos-Reason2-2B/*'
+bash train/launcher_gr00t_n17_dlc.sh --batch-size 4
+```
+
+<details>
+<summary>从原始模型仓库补齐缺少的初始化权重</summary>
+
+请使用已获得相应模型访问权限的 Hugging Face 账号，按所选策略运行对应脚本。
+
+```bash
+train/.venv-gr00t/bin/python train/scripts/download_gr00t_n17.py
+train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/download_sonic_assets.py \
+  --output models/wbwam
+```
+
+</details>
+
+### MuJoCo 训练数据（可选）
+
+沿用上面的训练环境和初始化权重，下载 MuJoCo 视频后选择一个模型启动训练。输出目录默认以 `sonic_six_mujoco_left` 结尾，方便与 Isaac Sim 训练结果区分。
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'data/sonic_six_mujoco_left/*'
+
+# WB-WAM
+DATASET_PATH=data/sonic_six_mujoco_left BATCH_PER_GPU=1 bash train/launcher_wbwam_mujoco.sh
+
+# GR00T N1.7
+bash train/launcher_gr00t_n17_dlc.sh --dataset-path data/sonic_six_mujoco_left --batch-size 4
+```
+
+如需指定其他输出目录，WB-WAM 使用 `OUTPUT_DIR`，GR00T 使用 `--output-dir`。
+
+<a id="策略推理与评测"></a>
+<a id="isaac-sim-与-3dgs-第一视角评测"></a>
+
+## Isaac Sim 评测
+
+`bash eval/run.sh` 默认使用 Isaac Sim 和 3DGS 评测 WB-WAM。独立的 Isaac Sim 进程以 50 Hz 接收机器人和物体的位姿，策略在每个动作块开始时读取标定后的左目图像。评测使用下方的固定场景和控制器资产，无需下载两套 LeRobot 训练集。
+
+### 安装环境和下载评测资产
+
+请先阅读 [NVIDIA Omniverse 许可协议](https://docs.omniverse.nvidia.com/platform/latest/common/NVIDIA_Omniverse_License_Agreement.html)。如果同意，请在每次启动 Kit 的终端中设置 `OMNI_KIT_ACCEPT_EULA=YES`。
+
+```bash
+export OMNI_KIT_ACCEPT_EULA=YES
+bash eval/setup_isaacsim.sh
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'data/isaacsim_gs/*' --include 'data/eval_tasks_six_categories/*' \
+  --include 'mujoco/*' --include 'sonic/*'
+```
+
+GS 资产包约 6.3 GB，包含 G1 模型、背景和 HDR 环境光。`mujoco/` 和 `sonic/` 提供两种评测模式共用的物理模型及控制器。
+
+脚本安装评测环境，并在 `.tools/isaacsim/` 下创建独立的 Python 3.12 渲染环境，使用 [Isaac Sim 6.0.0.1](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/installation/install_python.html) 和固定版本的 Isaac Lab 2.3.2，自动应用刚体回放所需的兼容补丁。已装好 `eval/setup_env.sh` 的环境时，可加 `--renderer-only` 只装渲染器。只做无权重测试时可加 `--sim-only` 跳过策略服务。需要修改安装位置时，请在安装和评测前设置同一个 `LOCOMAN_ISAAC_RUNTIME`。
+
+### 使用已发布的 WB-WAM 权重
+
+下载在 `sonic_six_isaacsim_left` 上训练的 [WB-WAM 第 15,000 步权重](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models/wbwam/wbwam_sonic_six_isaacsim_left/checkpoints/state/step_015000)（12.04 GB）和共用的 Wan VAE。两套训练集的归一化统计不同，请将配套的 `config.yaml`、`dataset_stats.json` 与权重放在同一目录。
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'models/wbwam/wbwam_sonic_six_isaacsim_left/checkpoints/state/step_015000/*' \
+  --include 'models/wbwam/base/Wan-AI/Wan2.2-TI2V-5B/Wan2.2_VAE.pth'
+```
+
+先检查全部 720 场的背景配对，再在 GPU 0 上评测一场。第一条命令无需启动 Kit。
+
+```bash
+bash eval/run.sh --dry-run
+bash eval/run.sh --gpus 0 --tasks Upper-Body-Manipulation/task3 --num-scenes 1
+```
+
+全量评测直接运行下面的命令。默认使用全部可见 GPU，每张卡一个仿真工作进程，可用 `CUDA_VISIBLE_DEVICES` 限定设备。
+
+```bash
+bash eval/run.sh
+```
+
+### 使用自己的权重
+
+通过 `--checkpoint` 指定模型。以下示例使用默认训练输出目录，请按实际训练步数修改路径。如需只测试一个场景，可在命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。
+
+```bash
+bash eval/run.sh wbwam \
+  --checkpoint results/training/wbwam_sonic_six_isaacsim_left/checkpoints/state/step_015000
+
+bash eval/run.sh gr00t \
+  --checkpoint results/training/gr00t_n17_g1_sonic_six_isaacsim_left/checkpoint-70000
+```
+
+WB-WAM 使用训练状态目录时，请保留同一步数的 `checkpoints/weights/step_XXXXXX.pt` 和训练输出目录下的 `config.yaml`、`dataset_stats.json`。使用独立推理权重时，直接传入 `.pt` 文件，并将配套的两个文件放在旁边。
+
+GR00T 需要微调权重目录和 `models/gr00t/Cosmos-Reason2-2B/`。Isaac Sim 模式默认读取上方的本地 GR00T 训练输出。已发布的 GR00T 权重使用 MuJoCo 图像训练，下载方式见 [MuJoCo 评测](#mujoco-评测)。
+
+### 检查渲染与场景配置
+
+无需模型权重即可用短时站立测试检查相机。每次运行请使用新的输出目录。站立测试通常以 `timeout` 结束，结果不计入正式得分。
+
+```bash
+bash eval/sync_eval_mujoco_wbwam/run_gs.sh --smoke-test \
+  --task Upper-Body-Manipulation/task3 --scene scene_00 \
+  --timeout 0.4 --record-chunks --output results/isaacsim-smoke
+```
+
+如果只想安装仿真环境并检查相机，先下载场景和控制器资产，再用 `bash eval/setup_isaacsim.sh --smoke-test results/isaacsim-smoke` 一步完成安装和站立测试。首次启动 Kit 编译着色器可能需要几分钟。
+
+[gs_scenes.json](eval/isaacsim/gs_scenes.json) 固定了各任务的背景顺序、XYZ 位置（米）、XYZ 旋转（度）、曝光、HDR 环境光和相机俯角。283 组场景配置共用 65 对 USDZ 和 HDR。场景编号 `n` 从 `scene_00` 开始，按 `n % len(scenes)` 选择对应配置。切分任务、重试和更换 GPU 均保留相同配对。上例可用 `LOCOMAN_GS_SCENE=0637_841444` 指定该任务允许的背景。可用 `LOCOMAN_GS_ROOT` 修改资产目录。批次的 `gs_scenes.tsv` 和每场的 `result.json` 记录实际配置。
+
+### 读取同步双目 RGB 与深度图
+
+[`GSCamera.render_observation(data)`](eval/sync_eval_mujoco/gs_camera.py) 一次渲染返回包含 `head_camera_left`、`head_camera_right` 和 `depth_head_camera_left` 的字典。双目 RGB 的基线为 0.12 米，深度图与左目对齐。
+
+自定义策略可以读取三个通道，两个内置策略适配器只将左目 RGB 发送给模型服务。评测默认保存第一次观测，加 `--record-chunks` 可将每次策略查询的观测写入 `chunks/*_observation.npz`。评测循环会添加下表中的前两维，分别表示批次和时间。
+
+| 策略观测字段 | NPZ 键名 | 形状与类型 |
+| --- | --- | --- |
+| `obs["video"]["head_camera_left"]` | `video_head_camera_left` | `(1, 1, 376, 672, 3)`，uint8 RGB |
+| `obs["video"]["head_camera_right"]` | `video_head_camera_right` | `(1, 1, 376, 672, 3)`，uint8 RGB |
+| `obs["depth"]["head_camera_left"]` | `depth_head_camera_left` | `(1, 1, 376, 672)`，float32，单位为米 |
+
+深度表示沿左目光轴的距离，单位为米。每次观测时，渲染器根据当前相机位姿投影 NuRec 场景中的高斯点，利用累积不透明度估算背景深度。随后结合场景地面，与 G1 和任务物体的 RTX 网格深度比较，按遮挡关系合成最终深度图。背景深度为估计值，在细小物体边缘或反光表面可能有误差。无有效表面或超出 0.01 至 100 米范围的像素记为 0。
+
+背景深度与 RGB 共用同一份 USDZ 资产。已安装旧版渲染器时，运行 `bash eval/setup_isaacsim.sh --renderer-only` 更新依赖即可。训练集的视频仍为左目 RGB。
+
+```python
+import numpy as np
+
+with np.load("results/isaacsim-smoke/scene_00/chunks/000000_observation.npz") as obs:
+    left = obs["video_head_camera_left"][0, 0]
+    right = obs["video_head_camera_right"][0, 0]
+    depth_m = obs["depth_head_camera_left"][0, 0]
+    valid_depth = depth_m > 0
+```
+
+评测时加 `--video` 可导出左目和第三视角视频。若要同时导出 `depth.mp4` 深度视频与 `rgb_depth.mp4` 左目 RGB 和深度对照视频，请保留评测 XML 及对应资产，并回放已保存的轨迹。
+
+```bash
+bash eval/sync_eval_mujoco_wbwam/run_gs.sh render results/isaacsim-smoke/scene_00 --depth-video
+```
+
+预览视频使用 Turbo 对数色标，近处为红色（0.15 米），远处为紫色（6 米），黑色表示缺失值。定量分析请读取 NPZ 中以米为单位的深度值。
+
+回放沿用 `result.json` 中记录的场景位姿和光照。对于使用 GS 绝对路径的旧结果，渲染器会在发布版配置中查找相同的场景和训练计划，并核对 USDZ 和 HDR 的文件大小。回放会替换该目录中的常规视频，保留原有 NPZ 文件。若要保留原视频，请先复制对应的轨迹目录。
+
+<a id="使用-locoman-发布的权重"></a>
+
+## MuJoCo 评测
+
+在策略名前加上 `--mujoco`，即可使用 MuJoCo 同时进行物理仿真和渲染，并加载对应的 MuJoCo 训练权重。两种模式使用相同的任务、初始姿态和评分规则。如果已经安装 Isaac Sim 评测环境并下载共用资产，可以跳过下面的安装和下载命令。
+
+```bash
+bash eval/setup_env.sh
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'data/eval_tasks_six_categories/*' --include 'mujoco/*' --include 'sonic/*'
+```
+
+选择一个[已发布的策略](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models)运行。下方各示例评测一场。删除 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1` 即可运行全部 720 场。使用自己的权重时，加上 `--checkpoint` 和对应路径。
+
+**使用 MuJoCo 图像训练的 WB-WAM**
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*' \
+  --include 'models/wbwam/base/Wan-AI/Wan2.2-TI2V-5B/Wan2.2_VAE.pth'
+bash eval/run.sh --mujoco wbwam --tasks Upper-Body-Manipulation/task3 --num-scenes 1
+```
+
+**使用 MuJoCo 图像训练的 GR00T N1.7**
+
+```bash
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'models/gr00t/checkpoint-70000/*' --include 'models/gr00t/Cosmos-Reason2-2B/*'
+bash eval/run.sh --mujoco gr00t --tasks Upper-Body-Manipulation/task3 --num-scenes 1
+```
+
+原有的分模型脚本仍可使用。在 `eval/sync_eval_mujoco_wbwam/` 和 `eval/sync_eval_mujoco_gr00t/` 下，`run_gs.sh all` 使用 Isaac Sim 渲染，`run.sh all` 使用 MuJoCo 渲染。通过这些脚本评测自己的模型时，请显式传入 `--checkpoint`。
+
+## 评测设置与结果
+
+两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
+
+站姿参数随仓库提供。要从原始示范重新标定，可在仓库根目录运行 `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <六类任务目录>`。
+
+批量评测会在对应评测器的 `results/all/<权重名>_<时间戳>/` 下持续更新 `report.md`、`summary.csv` 和 `summary.json`。长程任务单场得分等于按顺序完成的子任务数除以子任务总数。每个子任务等权，已获得的分数保留，全部完成计为完整成功。每场的 `result.json` 记录子任务名称及完成时刻。
+
+全身协调 Task2 的时限为 40 秒，从预热结束后开始计时。沙漏进入最下层抽屉得 0.5 分。沙漏仍在抽屉内，且抽屉距完全闭合位置不超过 10 厘米（含 10 厘米）时，得 1 分。判定只读取沙漏和抽屉的位置。
+
+将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
+
+```bash
+bash eval/visualize.sh /path/to/saved/episode
+```
 
 ## 原始轨迹回放
 
-两种模式都从 CSV 恢复机器人与物体的位姿，并使用任务标定的第一视角相机 `head_camera_left`。只做回放时，运行 `bash eval/setup_env.sh --sim-only` 即可安装所需环境。
+两种回放方式都从 CSV 恢复机器人与物体的位姿，并使用标定后的头部左目相机 `head_camera_left`。请从 36 任务回放数据中下载带场景快照的任务目录。下面以打开上层抽屉的任务为例。
+
+```bash
+bash eval/setup_env.sh --sim-only
+hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . \
+  --include 'data/raw_trajectories/Upper-Body-Manipulation/task3/*'
+```
 
 ### 在线查看整个任务
 
@@ -133,92 +387,6 @@ bash eval/replay_raw.sh data/raw_trajectories/Upper-Body-Manipulation/task3/2026
 ```
 
 默认以 50 FPS 导出完整轨迹。省略 `--output` 时，视频保存在 `results/raw_replay/<类别>/<任务>/<录制目录>/first_person.mp4`。
-
-## 训练
-
-两个训练脚本都读取本次发布的 LeRobot 数据集，batch size 按单张 GPU 计算。训练默认使用全部可见 GPU，支持在 Slurm 和 DLC 的多节点任务中运行。各节点需要共享数据、模型和输出路径。首次运行时使用自己的 SwanLab 账号登录。如需在本地记录日志，可设置 `SWANLAB_MODE=offline`。
-
-**GR00T N1.7**
-
-```bash
-bash train/launcher_gr00t_n17_dlc.sh \
-  --dataset-path data/sonic_six_mujoco_left \
-  --output-dir results/training/gr00t \
-  --batch-size 4
-```
-
-**WB-WAM**
-
-```bash
-DATASET_PATH="$PWD/data/sonic_six_mujoco_left" \
-OUTPUT_DIR="$PWD/results/training/wbwam" \
-BATCH_PER_GPU=1 \
-bash train/launcher_wbwam_mujoco.sh
-```
-
-GR00T 使用 `models/gr00t/GR00T-N1.7-3B` 和 `models/gr00t/Cosmos-Reason2-2B` 初始化。WB-WAM 使用 `models/wbwam/base/` 和 `models/wbwam/pretrain/step_037617.pt`。若下载后仍缺少这些权重，可运行以下脚本补齐。下载受限模型时，请使用已获得访问权限的 Hugging Face 账号。
-
-```bash
-train/.venv-gr00t/bin/python train/scripts/download_gr00t_n17.py
-train/.venv-wbwam/bin/python train/repo/WB-WAM-Official/training/scripts/download_sonic_assets.py \
-  --output models/wbwam
-```
-
-## 策略推理与评测
-
-下载评测资源并完成环境安装后，在仓库根目录运行以下命令。两个启动脚本默认使用全部可见 GPU，均支持通过 `CUDA_VISIBLE_DEVICES` 指定可用设备。
-
-### 使用 LocoMan 发布的权重
-
-选择一个模型，即可在 MuJoCo 中测试 `Upper-Body-Manipulation/task3` 的一个场景。如果已经下载了对应权重，直接运行该模型的 `bash` 命令即可。要评测全部 36 个任务（每个任务 20 个场景），删除包含 `--tasks` 和 `--num-scenes` 的那一行。[Hugging Face](https://huggingface.co/datasets/Zhutengjie/LocoMan/tree/main/models) · [ModelScope](https://www.modelscope.ai/models/zhutengjie/LocoMan)
-
-**GR00T N1.7（`checkpoint-70000`）**
-
-```bash
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/gr00t/checkpoint-70000/*'
-bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
-  --checkpoint models/gr00t/checkpoint-70000
-```
-
-**WB-WAM（`step_015000`）**
-
-```bash
-hf download Zhutengjie/LocoMan --repo-type dataset --local-dir . --include 'models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/*'
-bash eval/sync_eval_mujoco_wbwam/run.sh all \
-  --tasks Upper-Body-Manipulation/task3 --num-scenes 1 \
-  --checkpoint models/wbwam/wbwam_sonic_six_mujoco_left/checkpoints/state/step_015000/step_015000.pt
-```
-
-### 使用自己的权重
-
-将对应模型的示例路径替换为自己的 checkpoint 路径，即可运行全量评测。要先测试一个场景，在命令末尾加上 `--tasks Upper-Body-Manipulation/task3 --num-scenes 1`。
-
-```bash
-bash eval/sync_eval_mujoco_gr00t/run.sh all \
-  --checkpoint "/path/to/gr00t/checkpoint-<step>"
-
-bash eval/sync_eval_mujoco_wbwam/run.sh all \
-  --checkpoint "/path/to/wbwam/checkpoints/state/step_XXXXXX"
-```
-
-GR00T 使用微调 checkpoint 目录。WB-WAM 使用训练状态目录时，需在训练输出目录中保留同一步数的 `checkpoints/weights/step_XXXXXX.pt`、`config.yaml` 和 `dataset_stats.json`。也可以直接传入独立的 `step_XXXXXX.pt` 文件，将配套的 `config.yaml` 和 `dataset_stats.json` 放在该文件旁。
-
-### 评测设置与结果
-
-两个模型默认从同一个站姿开始，保留场景的水平位置和朝向。该站姿取六类任务示范首帧中最密集一组的平均姿态，经 SONIC + MuJoCo 校准。每场先运行 0.4 秒站立控制，再获取第一帧策略观测并开始计时。可用 `--initial-pose xml --settle-seconds 0` 复现直接从 XML 起步的设置。
-
-站姿参数随仓库提供。要从原始示范重新标定，可在仓库根目录运行 `eval/.venv/bin/python -m eval.sync_eval_mujoco.build_standing_pose <六类任务目录>`。
-
-批量评测会在对应评测器的 `results/all/<权重名>_<时间戳>/` 下持续更新 `report.md`、`summary.csv` 和 `summary.json`。长程任务单场得分等于按顺序完成的子任务数除以子任务总数。每个子任务等权，已获得的分数保留，全部完成计为完整成功。每场的 `result.json` 记录子任务名称及完成时刻。
-
-全身协调 Task2 的时限为 40 秒，从预热结束后开始计时。沙漏进入最下层抽屉得 0.5 分。沙漏仍在抽屉内，且抽屉距完全闭合位置不超过 10 厘米（含 10 厘米）时，得 1 分。判定只读取沙漏和抽屉的位置。
-
-将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
-
-```bash
-bash eval/visualize.sh /path/to/saved/episode
-```
 
 ## 引用
 

@@ -11,7 +11,7 @@ EMBODIMENT_TAG=UNITREE_G1_SONIC
 PYTHON_BIN="${PYTHON_BIN:-${GROOT_ENV_DIR:-$SCRIPT_DIR/.venv-gr00t}/bin/python}"
 DATASET_PATH="${DATASET_PATH:?missing dataset path}"
 BASE_MODEL_PATH="${BASE_MODEL_PATH:-$TASK_ROOT/models/gr00t/GR00T-N1.7-3B}"
-OUTPUT_DIR="${OUTPUT_DIR:?missing output directory}"
+OUTPUT_DIR="${OUTPUT_DIR:-}"
 BATCH_PER_GPU="${BATCH_SIZE:?missing batch size}"
 GRAD_ACCUM="${GRAD_ACCUM:-32}"
 MAX_STEPS="${MAX_STEPS:-70000}"  # Total optimizer steps, including any resumed steps.
@@ -51,7 +51,7 @@ while (($#)); do
     case "$option" in
         -h|--help)
             echo 'Usage: launcher_gr00t_n17_dlc.sh [--dataset-path PATH] [--output-dir PATH] [--batch-size N]'
-            echo 'Paths are relative to the project. Batch size is per GPU.'
+            echo 'Default dataset: data/sonic_six_isaacsim_left. Paths are relative to the project. Batch size is per GPU.'
             exit 0 ;;
         --dataset-path|--output-dir|--batch-size)
             if [[ "$1" == *=* ]]; then value="${1#*=}"; shift
@@ -68,6 +68,11 @@ while (($#)); do
         *) die "Unknown argument: $1 (see --help)" ;;
     esac
 done
+# Select the output after applying --dataset-path so the two training runs stay separate.
+if [[ -z "$OUTPUT_DIR" ]]; then
+    dataset="${DATASET_PATH%/}"
+    OUTPUT_DIR="results/training/gr00t_n17_g1_${dataset##*/}"
+fi
 export DATASET_PATH OUTPUT_DIR BATCH_SIZE="$BATCH_PER_GPU"
 if [[ "$MODE" == train ]]; then slurm_launch "$SCRIPT_DIR/launcher_gr00t_n17_dlc.sh"; fi
 training_topology 29517
