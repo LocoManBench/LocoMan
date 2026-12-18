@@ -42,7 +42,7 @@ def audit(output):
         if deadlines is not None:
             name = resolve_task(task["task"], deadlines["seconds"])
             require(task["timeout_seconds"] == deadlines["seconds"][name],
-                    f"{task['task']}: plan differs from authoritative eval_timeouts.json")
+                    f"{task['task']}: expected a per-attempt timeout of {deadlines['seconds'][name]}s")
         try:
             metadata = json.loads((directory / "server_metadata.json").read_text())
             saved_config = json.loads((directory / "config.json").read_text())

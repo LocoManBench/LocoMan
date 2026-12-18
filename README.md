@@ -46,7 +46,7 @@ LocoMan is a dataset and benchmark for whole-body humanoid loco-manipulation. It
 
 **Isaac Sim is the default for training data and evaluation images.** GR00T N1.7 and WB-WAM train on recorded left-eye RGB, robot state, SONIC actions and language instructions. During evaluation, Isaac Sim renders the robot and task objects against 3D Gaussian Splatting (3DGS) backgrounds. MuJoCo advances the physics and runs the SONIC 1.1 controller in both evaluation modes.
 
-[Leaderboards](#leaderboards) · [Download](#download-and-directory-layout) · [Training](#training) · [Isaac Sim evaluation](#isaac-sim-evaluation) · [MuJoCo evaluation](#mujoco-evaluation) · [Replay](#replay-a-demonstration)
+[Leaderboards](#leaderboards) · [RUA rules](#rua-evaluation-rules) · [Download](#download-and-directory-layout) · [Training](#training) · [Isaac Sim evaluation](#isaac-sim-evaluation) · [MuJoCo evaluation](#mujoco-evaluation) · [Replay](#replay-a-demonstration)
 
 | LeRobot v2.1 training set | Tasks | Episodes | Frames at 50 Hz |
 | --- | ---: | ---: | ---: |
@@ -64,7 +64,14 @@ We will maintain two separate leaderboards for policy results, one for each task
 | **LocoMan-Base** | The 36 released benchmark tasks across all six categories | Available now |
 | **LocoMan-All** | All 121 tasks in the dataset | **Coming Soon** |
 
-The [Isaac Sim](#isaac-sim-evaluation) and [MuJoCo](#mujoco-evaluation) commands below both evaluate **LocoMan-Base** using the same 20 initial scenes per task, for **720 trials per policy**. The CSV trajectories for all 121 tasks are already available while we prepare the LocoMan-All evaluation.
+The [Isaac Sim](#isaac-sim-evaluation) and [MuJoCo](#mujoco-evaluation) commands below both evaluate **LocoMan-Base** using the same 20 initial scenes per task. One attempt per scene gives **720 trials per policy**. The CSV trajectories for all 121 tasks are already available while we prepare the LocoMan-All evaluation.
+
+### RUA evaluation rules
+
+- The time limit for each attempt is **twice the task's baseline** in `eval_timeouts.json`. All subtasks share this limit. The clock measures simulation time after warmup. A timeout counts as one failed attempt.
+- We will report **success rates within 1, 5 and 10 attempts**. For each limit, we measure the fraction of initial scenes in which the agent completes the full task at least once within that many attempts.
+- Agents may study **human demonstrations** and derive reusable skills on their own. Human-in-the-loop guidance during evaluation is prohibited. Participants may not handcraft or tune sets of prompts for individual tasks.
+- The only permitted observations are **proprioception, global localization of the robot root, and first-person RGB and depth images**. During evaluation, agents must not read privileged information from the evaluation set, simulator or scorer, including ground-truth object positions and collision boxes.
 
 ## News
 
@@ -362,7 +369,9 @@ The calibrated stance ships with the evaluator. To regenerate it, run `eval/.ven
 
 Batch runs update `report.md`, `summary.csv` and `summary.json` in the evaluator's `results/all/<checkpoint>_<timestamp>/` directory. Each long-horizon trial scores the fraction of subtasks observed in instruction order. Every subtask has equal weight, earned credit persists, and completing every subtask counts as a full success. Each scene's `result.json` records subtask names and completion times.
 
-Whole-Body Coordination Task 2 allows 40 seconds after warmup. The hourglass entering the bottom drawer earns 0.5. When the drawer is within 10 cm of fully closed (inclusive) with the hourglass still inside, the score reaches 1.0. Scoring uses the positions of the hourglass and drawer.
+Add `--dry-run` to either batch command to check the effective time limits. For `Whole-Body-Coordination/task2`, the [released configuration](https://huggingface.co/datasets/Zhutengjie/LocoMan/blob/377fa5782ca769faf53ee9c7a753e225395c9df7/data/eval_tasks_six_categories/eval_timeouts.json) sets a 22-second baseline, giving **44 seconds** per attempt. The dataset [build script](eval/sync_eval_mujoco/build_six_categories.py) sets a 40-second baseline, giving **80 seconds**.
+
+In this task, placing the hourglass in the bottom drawer earns 0.5. When the drawer is within 10 cm of fully closed (inclusive) with the hourglass still inside, the score reaches 1.0. The scorer uses only the positions of the hourglass and drawer. Agents may not read these ground-truth positions.
 
 Pass the saved episode directory containing `model.mjb` and `trajectory.npz` to export first-person, third-person and side-by-side videos using the evaluation environment.
 

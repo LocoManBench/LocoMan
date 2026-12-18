@@ -72,6 +72,27 @@ def test_dataset_stance_and_warmup_defaults(single, batch):
     assert legacy.initial_pose == "xml" and legacy.settle_seconds == 0.
 
 
+@pytest.mark.parametrize("single", [groot_args_for_run, wbwam_args_for_run], ids=["gr00t", "wbwam"])
+@pytest.mark.parametrize("baseline,limit", [(22, 44), (40, 80)])
+def test_per_attempt_timeout_and_debug_override(single, baseline, limit, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCOMAN_GS_ROOT", raising=False)
+    task = "Whole-Body-Coordination/task2"
+    scene = tmp_path / task / "scene_00"
+    scene.mkdir(parents=True)
+    (scene / "scene_43dof.xml").touch()
+    profile = dict(prompt="test", camera_file="camera.json", source_collection="sonic_0", source_task="task22")
+    (tmp_path / "task_profiles.json").write_text(json.dumps({task: profile}))
+    (tmp_path / "task_language_annotations.txt").write_text(f"{task}: test\n")
+    (tmp_path / "camera.json").write_text("{}")
+    config = dict(format_version=1, unit="simulation_seconds", sonic_1_1={task: baseline})
+    (tmp_path / "eval_timeouts.json").write_text(json.dumps(config))
+
+    options = ["--smoke-test", "--eval-root", str(tmp_path), "--task", task]
+    args = single(options)
+    assert args.timeout == args.training_profile["timeout_seconds"] == limit
+    assert single([*options, "--timeout", "0.4"]).timeout == .4
+
+
 def test_dataset_stance_preserves_layout_and_warms_up_under_sonic():
     import mujoco
     from scipy.spatial.transform import Rotation
@@ -129,7 +150,7 @@ def test_both_plans_use_all_annotated_scenes_and_deadlines():
     for gr, (wb, scenes) in zip(groot, wbwam):
         assert gr["task"] == wb.task_name
         assert gr["profile"]["prompt"] == wb.language
-        assert gr["timeout_seconds"] == wb.timeout == deadlines[wb.task_name]
+        assert gr["timeout_seconds"] == wb.timeout == 2 * deadlines[wb.task_name]
         directory = root / gr["task"]
         assert directory.parent.name == gr["profile"]["category"]
         assert directory.is_dir() and not directory.is_symlink()
@@ -227,7 +248,8 @@ def test_sonic_0_catalog_preserves_variant_specific_prompts_and_deadlines():
     assert annotations["Lower-Body-Control/task1"] == "Push the door open."
     assert annotations["Upper-Body-Manipulation/task1"] != annotations["Postural-Adaptation/task3"]
     assert deadlines["Upper-Body-Manipulation/task1"] == 20 and deadlines["Postural-Adaptation/task3"] == 18
-    assert deadlines["Whole-Body-Coordination/task2"] == 40
+    # The published dataset uses 22 seconds and build_six_categories uses 40.
+    assert deadlines["Whole-Body-Coordination/task2"] in (22, 40)
 
 
 @pytest.mark.parametrize("plan", [groot_plan, wbwam_plan])

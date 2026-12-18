@@ -16,6 +16,7 @@ from .progress import checker_for, observed_checker, scoring_revision
 from .policy import ObservationBuilder, RemotePolicy, StandingPolicy
 from .server import ManagedServer
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, VIDEO_FPS
+from eval.sync_eval_mujoco.dataset_timeouts import TIMEOUT_HELP
 from eval.sync_eval_mujoco.gs_camera import Renderer
 from eval.sync_eval_mujoco.runtime import rendering_info
 from .checkpoint import metadata_paths
@@ -49,7 +50,7 @@ def argument_parser(variant="sonic_1_1"):
     cadence.add_argument("--exec-steps", type=int, help="50 Hz control ticks per policy query, 1..40")
     cadence.add_argument("--inference-hz", type=float, help="Queries per simulated second; default 5")
     parser.add_argument("--timeout", "--duration", type=float,
-                        help="Optional smoke/debug override; defaults to the dataset's eval_timeouts.json")
+                        help=TIMEOUT_HELP + " Use overrides for smoke tests and debugging.")
     parser.add_argument("--settle-seconds", type=float, default=defaults["settle_seconds"])
     parser.add_argument("--physics-dt", type=float, help="In-memory override; source XML unchanged")
     parser.add_argument("--initial-pose", choices=["dataset", "standing", "xml"], default="dataset")

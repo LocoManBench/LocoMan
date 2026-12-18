@@ -1,4 +1,4 @@
-"""Load editable per-task deadlines stored alongside evaluation datasets."""
+"""Compute per-attempt simulation limits from the dataset's per-task baselines."""
 import hashlib
 import json
 import math
@@ -6,6 +6,11 @@ from pathlib import Path
 
 from .paths import dataset_file
 from .task_ids import normalize_task
+
+
+TASK_TIMEOUT_MULTIPLIER = 2
+TIMEOUT_HELP = (f"Simulation seconds per attempt after warmup. Defaults to {TASK_TIMEOUT_MULTIPLIER}x the task "
+                "value in eval_timeouts.json. Inference and rendering time are excluded.")
 
 
 def load_task_timeouts(eval_root, variant):
@@ -19,9 +24,11 @@ def load_task_timeouts(eval_root, variant):
     values = config.get(variant)
     if not isinstance(values, dict) or not values:
         raise ValueError(f"{path}: missing task deadlines for {variant}")
+    seconds = {}
     for task, value in values.items():
         if (normalize_task(task) != task or type(value) not in (int, float)
                 or not math.isfinite(value) or value <= 0
                 or not math.isclose(value / .02, round(value / .02), abs_tol=1e-7, rel_tol=0.)):
             raise ValueError(f"{path}: {variant}/{task} timeout must be a positive multiple of 0.02 seconds")
-    return dict(file=str(path), sha256=hashlib.sha256(raw).hexdigest(), seconds=values)
+        seconds[task] = TASK_TIMEOUT_MULTIPLIER * value
+    return dict(file=str(path), sha256=hashlib.sha256(raw).hexdigest(), seconds=seconds)

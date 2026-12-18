@@ -14,6 +14,7 @@ from .paths import CHECKPOINT, COSMOS, SERVER_PYTHON, PACKAGE, ROOT
 from .checkpoint import validate as validate_checkpoint
 from functools import partial
 from eval.sync_eval_mujoco.dataset import IMAGE_HEIGHT, IMAGE_WIDTH, VIDEO_FPS, configure_training_camera, resolve_scenes
+from eval.sync_eval_mujoco.dataset_timeouts import TIMEOUT_HELP
 from eval.sync_eval_mujoco.paths import checkpoint_path, DEFAULT_EVAL_ROOT, POLICY_DIR
 from eval.sync_eval_mujoco.task_ids import source_task_id, task_index
 from .scoring import checker_for
@@ -49,7 +50,7 @@ def argument_parser():
     cadence.add_argument("--exec-steps", type=int, help="SONIC ticks per chunk, 1..40")
     cadence.add_argument("--inference-hz", type=float, help="Queries per simulation second, 50/N Hz")
     parser.add_argument("--timeout", "--duration", type=float, default=None,
-                        help="Per-scene simulation seconds after warmup; excludes inference and video rendering")
+                        help=TIMEOUT_HELP + " Overrides are capped at the task limit.")
     parser.add_argument("--settle-seconds", type=float, default=.4,
                         help="Seconds of SONIC standing control before the first observation (default: 0.4)")
     parser.add_argument("--physics-dt", type=float, help="In-memory override; source XML unchanged")
