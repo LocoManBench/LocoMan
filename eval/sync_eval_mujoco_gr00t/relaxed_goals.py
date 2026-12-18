@@ -2,7 +2,7 @@
 
 These predicates describe raised, on, inside, open and closed. Contacts and
 velocities are diagnostics, not gates. Task checkers latch the first matching
-frame except persistent shelf tasks, which must keep matching through the
+frame except persistent placement tasks, which must keep matching through the
 deadline; shared PI05 predicates and their stricter behavior are unchanged.
 """
 import mujoco

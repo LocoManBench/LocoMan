@@ -11,6 +11,7 @@ from eval.sync_eval_mujoco.paths import DEFAULT_EVAL_ROOT
 from eval.sync_eval_mujoco.task_ids import normalize_task, task_source
 from eval.sync_eval_mujoco_gr00t.task_goals import (
     checker_for,
+    PERSISTENT_SUCCESS,
     SUPPORTED,
     PICKUP_STAND,
     CROSSING,
@@ -256,6 +257,26 @@ def test_task18_requires_box_to_remain_on_lower_shelf():
     assert not result["success"] and result["failure"]
     assert result["reason"] == "left_target_after_success"
     assert not checker.evaluate(data, 6.0)["success"]
+
+
+@pytest.mark.parametrize("task", sorted(PERSISTENT_SUCCESS))
+def test_persistent_placement_tasks_revoke_success_when_object_leaves(task):
+    model = load_model(task)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    checker = checker_for(task)(model)
+    assert checker.persistent_success
+    assert not checker.evaluate(data, 0.0)["success"]
+    q = free_q(model, model.body("pelvis").id)
+    data.qpos[q : q + 2] = [-5.0, -5.0]
+    mujoco.mj_forward(model, data)
+    satisfy(model, data, checker.final[0], 1.0)
+    first = checker.evaluate(data, 1.0)
+    assert first["success"] and not first["failure"]
+    relocate(model, data, checker.final[0].object, np.array([0.0, 0.0, 5.0]))
+    lost = checker.evaluate(data, 2.0)
+    assert not lost["success"] and lost["failure"]
+    assert lost["reason"] == "left_target_after_success"
 
 
 @pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])

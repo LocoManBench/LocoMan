@@ -2,7 +2,7 @@
 
 Long-horizon tasks credit observed subtasks in instruction order. Other
 SONIC 1.1 tasks latch success on the first matching semantic state, except
-PERSISTENT_SUCCESS tasks, whose shelf goal must hold through the deadline.
+PERSISTENT_SUCCESS tasks, whose placement goal must hold through the deadline.
 """
 from copy import deepcopy
 import numpy as np
@@ -36,9 +36,9 @@ SUPPORTED = (set(CATALOG_TASKS) | PICKUP_STAND | CROSSING |
              PEDALS | CYLINDERS | WATERING | DRAWERS | {12, 51, 52, 97, 98, 99})
 LONG_HORIZON = {task_source(name)[1] for name in TASKS_BY_CATEGORY["Long-Horizon-Execution"]}
 LONG_HORIZON_REVISION = "ordered_prompt_subtasks_v1"
-# Once a shelf placement goal is first reached, it must remain true until the
+# Once a placement goal is first reached, it must remain true until the
 # deadline; touching the object with the robot does not invalidate it.
-PERSISTENT_SUCCESS = {18}
+PERSISTENT_SUCCESS = {14, 15, 16, 18, 31, 39, 40, 55, 60, 67, 89}
 
 
 class Stand:
