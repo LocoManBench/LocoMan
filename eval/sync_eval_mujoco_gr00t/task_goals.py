@@ -1,7 +1,8 @@
 """Success criteria for the SONIC 1.1 benchmark.
 
 Long-horizon tasks credit observed subtasks in instruction order. Other
-SONIC 1.1 tasks latch success on the first matching semantic state.
+SONIC 1.1 tasks latch success on the first matching semantic state, except
+PERSISTENT_SUCCESS tasks, whose shelf goal must hold through the deadline.
 """
 from copy import deepcopy
 import numpy as np
@@ -35,6 +36,9 @@ SUPPORTED = (set(CATALOG_TASKS) | PICKUP_STAND | CROSSING |
              PEDALS | CYLINDERS | WATERING | DRAWERS | {12, 51, 52, 97, 98, 99})
 LONG_HORIZON = {task_source(name)[1] for name in TASKS_BY_CATEGORY["Long-Horizon-Execution"]}
 LONG_HORIZON_REVISION = "ordered_prompt_subtasks_v1"
+# Once a shelf placement goal is first reached, it must remain true until the
+# deadline; touching the object with the robot does not invalidate it.
+PERSISTENT_SUCCESS = {18}
 
 
 class Stand:
@@ -181,13 +185,35 @@ class SoncTaskChecker(TaskChecker):
         self.hold = StableCondition(0.)
         self.stage_hold = StableCondition(0.)
         self.pelvis = model.body("pelvis").id
+        self.persistent_success = self.TASK in PERSISTENT_SUCCESS
+        self.first_success_elapsed = None
         self._success_result = None
+        self._failure_result = None
 
     def evaluate(self, data, elapsed):
+        if self._failure_result is not None:
+            return deepcopy(self._failure_result)
         if self._success_result is not None:
             return deepcopy(self._success_result)
         outcomes = [predicate.evaluate(data, elapsed) for predicate in self.final]
         matched = bool(all(ok for ok, _ in outcomes))
+        if self.persistent_success:
+            if matched and self.first_success_elapsed is None:
+                self.first_success_elapsed = float(elapsed)
+            left = self.first_success_elapsed is not None and not matched
+            result = dict(success=bool(matched and not left), failure=left,
+                          reason="left_target_after_success" if left else f"{self.task_name}_complete",
+                          conditions={str(i): dict(valid=ok, **details)
+                                      for i, (ok, details) in enumerate(outcomes)},
+                          completed_stages=0, required_stages=0, stage_history=[], current_stage={},
+                          required_hold_seconds=0., stable_seconds=0., require_sequence=False,
+                          success_latched=False, success_frame_seconds=self.first_success_elapsed,
+                          require_persistence=True,
+                          robot_collapsed=bool(data.xpos[self.pelvis, 2] < .18 or data.xmat[self.pelvis, 8] < .25),
+                          criteria_version=CRITERIA_VERSION)
+            if left:
+                self._failure_result = deepcopy(result)
+            return result
         result = dict(success=matched, failure=False, reason=f"{self.task_name}_complete",
                       conditions={str(i): dict(valid=ok, **details)
                                   for i, (ok, details) in enumerate(outcomes)},

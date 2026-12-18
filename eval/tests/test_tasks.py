@@ -236,6 +236,28 @@ def test_every_manipulation_goal_can_be_completed_on_its_actual_asset(task):
     assert result["success_frame_seconds"] == elapsed
 
 
+def test_task18_requires_box_to_remain_on_lower_shelf():
+    model = load_model(18)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    checker = checker_for(18)(model)
+    assert not checker.evaluate(data, 0.0)["success"]
+    q = free_q(model, model.body("pelvis").id)
+    data.qpos[q : q + 2] = [-5.0, -5.0]
+    mujoco.mj_forward(model, data)
+    satisfy(model, data, checker.final[0], 3.0)
+    assert checker.evaluate(data, 3.0)["success"]
+    # Touching the box with the robot does not invalidate a placement.
+    inject(model, data, next(iter(checker.final[0].object.geoms)), next(iter(checker.ctx.hands)))
+    assert checker.evaluate(data, 4.0)["success"]
+    # Leaving the shelf after the first success revokes it permanently.
+    relocate(model, data, checker.final[0].object, np.array([2.0, 0.0, 0.0]))
+    result = checker.evaluate(data, 5.0)
+    assert not result["success"] and result["failure"]
+    assert result["reason"] == "left_target_after_success"
+    assert not checker.evaluate(data, 6.0)["success"]
+
+
 @pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])
 def test_long_horizon_scores_observed_prompt_subtasks_for_both_models(task, total):
     from eval.sync_eval_mujoco_gr00t.scoring import checker_for as groot_checker, validate_progress

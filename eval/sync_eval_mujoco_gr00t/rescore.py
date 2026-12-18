@@ -34,6 +34,7 @@ def rescore_episode(source, result_file, position_tolerance=None):
     data = mujoco.MjData(model)
     tolerances = {} if position_tolerance is None else {"position_tolerance": position_tolerance}
     checker = checker_for(original['task'])(model, hold_seconds=0., **tolerances)
+    persistent = bool(getattr(checker, "persistent_success", False))
     with np.load(trajectory_file, allow_pickle=False) as trajectory:
         assert str(trajectory['mujoco_version']) == mujoco.__version__
         spec = int(trajectory['state_spec'])
@@ -41,6 +42,7 @@ def rescore_episode(source, result_file, position_tolerance=None):
         control_dt = float(trajectory['control_dt'])
     status, reason, checked = 'fail', 'timeout', 0
     criteria = None
+    # Persistent tasks must be evaluated through the whole saved trajectory.
     for index in np.flatnonzero(times >= -1e-8):
         elapsed = round(float(times[index]) / control_dt) * control_dt
         mujoco.mj_setState(model, data, states[index], spec)
@@ -52,10 +54,12 @@ def rescore_episode(source, result_file, position_tolerance=None):
         if criteria.get('failure'):
             reason = criteria['reason']
             break
-        elif criteria['success']:
+        elif criteria['success'] and not persistent:
             status, reason = 'success', criteria['reason']
             break
     assert criteria is not None
+    if persistent and not criteria.get('failure') and criteria['success']:
+        status, reason = 'success', criteria['reason']
     return dict(task=original['task'], scene=original['scene_id'], language=original['language'],
                 original_status=original['status'], status=status, valid_trial=True, reason=reason,
                 score=criteria['normalized_score'], initial_goal_satisfied=criteria['initial_goal_satisfied'],

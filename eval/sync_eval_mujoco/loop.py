@@ -15,6 +15,7 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
     start_time, start_physics = physics.data.time, physics.physics_steps
     executed, chunk_id, fall_ticks = 0, 0, 0
     criteria = checker.evaluate(physics.data, 0.)
+    persistent = bool(getattr(checker, "persistent_success", False))
     first_success_seconds = first_success_criteria = None
     chunk_events = []
     while executed < timeout_steps:
@@ -71,10 +72,13 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
                     if first_success_seconds is None:
                         first_success_seconds = elapsed
                         first_success_criteria = copy.deepcopy(criteria)
-                        if continue_after_success:
+                        if persistent:
+                            print(f"  First success at {elapsed:.2f}s; requiring the goal to persist "
+                                  f"to {timeout_steps*physics.control_dt:.2f}s", flush=True)
+                        elif continue_after_success:
                             print(f"  First success at {elapsed:.2f}s; continuing policy execution "
                                   f"to {timeout_steps*physics.control_dt:.2f}s", flush=True)
-                    if not continue_after_success:
+                    if not continue_after_success and not persistent:
                         reason = criteria.get("reason", "task_success")
                         break
                 # Floor-pickup tasks intentionally kneel below the generic
@@ -102,7 +106,10 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
                   f"executed={event['executed_steps']}/{execute_steps} infer={inference_seconds:.3f}s", flush=True)
         chunk_id += 1
         if reason is not None:
-            result = dict(status="success" if criteria["success"] and not criteria.get("failure", False) else "fail",
+            success = bool(criteria["success"] and not criteria.get("failure", False))
+            if success and persistent and reason == "timeout":
+                reason = criteria.get("reason", "task_success")
+            result = dict(status="success" if success else "fail",
                           reason=reason,
                           control_steps=executed, physics_steps=executed*physics.substeps,
                           sim_seconds=executed*physics.control_dt, chunks=len(chunk_events), criteria=criteria)
@@ -117,7 +124,7 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
                               post_success_seconds=(None if first_success_seconds is None else
                                                     executed*physics.control_dt-first_success_seconds),
                               final_criteria=copy.deepcopy(criteria))
-                if first_success_criteria is not None:
+                if first_success_criteria is not None and not persistent:
                     result.update(status="success",
                                   reason=first_success_criteria.get("reason", "task_success"),
                                   criteria=first_success_criteria)
