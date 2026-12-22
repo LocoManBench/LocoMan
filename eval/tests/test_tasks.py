@@ -275,8 +275,49 @@ def test_persistent_placement_tasks_revoke_success_when_object_leaves(task):
     assert first["success"] and not first["failure"]
     relocate(model, data, checker.final[0].object, np.array([0.0, 0.0, 5.0]))
     lost = checker.evaluate(data, 2.0)
+    if checker.leave_hold.seconds:
+        assert not lost["success"] and not lost["failure"]
+        assert lost["reason"] == "left_target_grace"
+        lost = checker.evaluate(data, 2.0 + checker.leave_hold.seconds)
     assert not lost["success"] and lost["failure"]
     assert lost["reason"] == "left_target_after_success"
+
+
+def test_task16_allows_brief_touch_above_shelf_but_fails_when_lifted_clear():
+    model = load_model(16)
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    checker = checker_for(16)(model)
+    q = free_q(model, model.body("pelvis").id)
+    data.qpos[q : q + 2] = [-5.0, -5.0]
+    mujoco.mj_forward(model, data)
+    satisfy(model, data, checker.final[0], 1.0)
+    assert checker.evaluate(data, 1.0)["success"]
+
+    shape = checker.final[0].object
+    q = free_q(model, shape.body)
+    data.qpos[q + 2] += 0.031
+    mujoco.mj_forward(model, data)
+    brief = checker.evaluate(data, 2.0)
+    assert not brief["success"] and not brief["failure"]
+    assert brief["reason"] == "left_target_grace"
+
+    # Returning within the grace period restores success without failure.
+    data.qpos[q + 2] -= 0.031
+    mujoco.mj_forward(model, data)
+    assert checker.evaluate(data, 2.2)["success"]
+    assert not checker.evaluate(data, 2.2)["failure"]
+
+    # Staying above the 3 cm tolerance for the grace period fails permanently.
+    data.qpos[q + 2] += 0.031
+    mujoco.mj_forward(model, data)
+    assert not checker.evaluate(data, 3.0)["failure"]
+    failed = checker.evaluate(data, 3.5)
+    assert failed["failure"] and not failed["success"]
+    assert failed["reason"] == "left_target_after_success"
+    data.qpos[q + 2] -= 0.031
+    mujoco.mj_forward(model, data)
+    assert not checker.evaluate(data, 4.0)["success"]
 
 
 @pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])
