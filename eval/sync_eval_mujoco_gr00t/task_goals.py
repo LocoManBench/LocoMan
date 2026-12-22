@@ -39,9 +39,10 @@ LONG_HORIZON_REVISION = "ordered_prompt_subtasks_v1"
 # Once a placement goal is first reached, it must remain true until the
 # deadline; touching the object with the robot does not invalidate it.
 PERSISTENT_SUCCESS = {14, 15, 16, 18, 31, 39, 40, 55, 60, 67, 89}
-# A brief touch may lift the can more than the 3 cm placement tolerance;
-# only leaving the target continuously for this long revokes success.
-PERSISTENT_LEAVE_GRACE_SECONDS = {16: .5}
+# Task16 and its peers must still be on their target at the deadline. Task16
+# allows the can to be touched or briefly lifted and put back without
+# latching a permanent failure; other persistent tasks fail on leaving.
+PERSISTENT_FINAL_STATE_TASKS = {16}
 
 
 class Stand:
@@ -189,7 +190,6 @@ class SoncTaskChecker(TaskChecker):
         self.stage_hold = StableCondition(0.)
         self.pelvis = model.body("pelvis").id
         self.persistent_success = self.TASK in PERSISTENT_SUCCESS
-        self.leave_hold = StableCondition(PERSISTENT_LEAVE_GRACE_SECONDS.get(self.TASK, 0.))
         self.first_success_elapsed = None
         self._success_result = None
         self._failure_result = None
@@ -205,20 +205,19 @@ class SoncTaskChecker(TaskChecker):
             if matched and self.first_success_elapsed is None:
                 self.first_success_elapsed = float(elapsed)
             left = self.first_success_elapsed is not None and not matched
-            failure, left_seconds = self.leave_hold.update(left, elapsed)
-            result = dict(success=bool(matched and not left), failure=bool(left and failure),
-                          reason=("left_target_after_success" if left and failure else
-                                  f"{self.task_name}_complete" if matched else "left_target_grace"),
+            final_state_only = self.TASK in PERSISTENT_FINAL_STATE_TASKS
+            failure = left and not final_state_only
+            result = dict(success=bool(matched), failure=failure,
+                          reason=("left_target_after_success" if left else f"{self.task_name}_complete"),
                           conditions={str(i): dict(valid=ok, **details)
                                       for i, (ok, details) in enumerate(outcomes)},
                           completed_stages=0, required_stages=0, stage_history=[], current_stage={},
                           required_hold_seconds=0., stable_seconds=0., require_sequence=False,
                           success_latched=False, success_frame_seconds=self.first_success_elapsed,
-                          require_persistence=True, leave_grace_seconds=self.leave_hold.seconds,
-                          left_target_seconds=left_seconds,
+                          require_persistence=True,
                           robot_collapsed=bool(data.xpos[self.pelvis, 2] < .18 or data.xmat[self.pelvis, 8] < .25),
                           criteria_version=CRITERIA_VERSION)
-            if result["failure"]:
+            if failure:
                 self._failure_result = deepcopy(result)
             return result
         result = dict(success=matched, failure=False, reason=f"{self.task_name}_complete",

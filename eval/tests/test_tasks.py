@@ -11,6 +11,7 @@ from eval.sync_eval_mujoco.paths import DEFAULT_EVAL_ROOT
 from eval.sync_eval_mujoco.task_ids import normalize_task, task_source
 from eval.sync_eval_mujoco_gr00t.task_goals import (
     checker_for,
+    PERSISTENT_FINAL_STATE_TASKS,
     PERSISTENT_SUCCESS,
     SUPPORTED,
     PICKUP_STAND,
@@ -275,15 +276,16 @@ def test_persistent_placement_tasks_revoke_success_when_object_leaves(task):
     assert first["success"] and not first["failure"]
     relocate(model, data, checker.final[0].object, np.array([0.0, 0.0, 5.0]))
     lost = checker.evaluate(data, 2.0)
-    if checker.leave_hold.seconds:
-        assert not lost["success"] and not lost["failure"]
-        assert lost["reason"] == "left_target_grace"
-        lost = checker.evaluate(data, 2.0 + checker.leave_hold.seconds)
-    assert not lost["success"] and lost["failure"]
-    assert lost["reason"] == "left_target_after_success"
+    assert not lost["success"]
+    if task in PERSISTENT_FINAL_STATE_TASKS:
+        assert not lost["failure"]
+        assert lost["reason"] == "left_target_after_success"
+    else:
+        assert lost["failure"]
+        assert lost["reason"] == "left_target_after_success"
 
 
-def test_task16_allows_brief_touch_above_shelf_but_fails_when_lifted_clear():
+def test_task16_allows_touching_above_shelf_and_requires_on_shelf_at_end():
     model = load_model(16)
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
@@ -298,26 +300,15 @@ def test_task16_allows_brief_touch_above_shelf_but_fails_when_lifted_clear():
     q = free_q(model, shape.body)
     data.qpos[q + 2] += 0.031
     mujoco.mj_forward(model, data)
-    brief = checker.evaluate(data, 2.0)
-    assert not brief["success"] and not brief["failure"]
-    assert brief["reason"] == "left_target_grace"
+    lifted = checker.evaluate(data, 2.0)
+    assert not lifted["success"] and not lifted["failure"]
+    assert lifted["reason"] == "left_target_after_success"
 
-    # Returning within the grace period restores success without failure.
+    # A long lift is not latched as a failure; putting the can back restores success.
+    assert not checker.evaluate(data, 10.0)["failure"]
     data.qpos[q + 2] -= 0.031
     mujoco.mj_forward(model, data)
-    assert checker.evaluate(data, 2.2)["success"]
-    assert not checker.evaluate(data, 2.2)["failure"]
-
-    # Staying above the 3 cm tolerance for the grace period fails permanently.
-    data.qpos[q + 2] += 0.031
-    mujoco.mj_forward(model, data)
-    assert not checker.evaluate(data, 3.0)["failure"]
-    failed = checker.evaluate(data, 3.5)
-    assert failed["failure"] and not failed["success"]
-    assert failed["reason"] == "left_target_after_success"
-    data.qpos[q + 2] -= 0.031
-    mujoco.mj_forward(model, data)
-    assert not checker.evaluate(data, 4.0)["success"]
+    assert checker.evaluate(data, 11.0)["success"]
 
 
 @pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])
