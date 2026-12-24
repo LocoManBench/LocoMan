@@ -69,7 +69,7 @@ The [Isaac Sim](#isaac-sim-evaluation) and [MuJoCo](#mujoco-evaluation) commands
 ### RUA evaluation rules
 
 - The time limit for each attempt is **twice the task's baseline** in `eval_timeouts.json`. All subtasks share this limit. The clock measures simulation time after warmup. A timeout counts as one failed attempt.
-- We will report **success rates within 1, 5 and 10 attempts**. For each limit, we measure the fraction of initial scenes in which the agent completes the full task at least once within that many attempts.
+- We will report **success rates within 1, 2 and 3 attempts**. For each limit, we measure the fraction of initial scenes in which the agent completes the full task at least once within that many attempts.
 - Agents may study **human demonstrations** and derive reusable skills on their own. Human-in-the-loop guidance during evaluation is prohibited. Participants may not handcraft or tune sets of prompts for individual tasks.
 - The only permitted observations are **proprioception, global localization of the robot root, and first-person RGB and depth images**. During evaluation, agents must not read privileged information from the evaluation set, simulator or scorer, including ground-truth object positions and collision boxes.
 
