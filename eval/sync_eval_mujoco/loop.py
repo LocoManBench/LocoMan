@@ -73,8 +73,8 @@ def run_loop(physics, sonic, policy, builder, camera, checker, trajectory, *,
                         first_success_seconds = elapsed
                         first_success_criteria = copy.deepcopy(criteria)
                         if persistent:
-                            print(f"  First success at {elapsed:.2f}s; requiring the goal to persist "
-                                  f"to {timeout_steps*physics.control_dt:.2f}s", flush=True)
+                            print(f"  Placement first qualified at {elapsed:.2f}s. "
+                                  f"Final check at {timeout_steps*physics.control_dt:.2f}s", flush=True)
                         elif continue_after_success:
                             print(f"  First success at {elapsed:.2f}s; continuing policy execution "
                                   f"to {timeout_steps*physics.control_dt:.2f}s", flush=True)

@@ -66,7 +66,7 @@ class WBWAMPolicy:
             raise ValueError("Each query requires an independent nonnegative 63-bit seed")
         obs = validate_observation(observation)
         if obs["prompt"] not in self.prompts:
-            raise ValueError("Instruction differs from prepared training prompts")
+            raise ValueError("Instruction differs from prepared evaluation prompts")
         context, mask = self.prompts[obs["prompt"]]
         # ObservationBuilder already emits the training STATE_ORDER. Reordering
         # this canonical state a second time would exchange right arm/left hand.

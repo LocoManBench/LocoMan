@@ -17,6 +17,16 @@ VIDEO_FPS, VIDEO_CRF = 50, 18
 CAMERA_NEAR_M, CAMERA_FAR_M = 0.025, 100.0
 LEFT_VIDEO_COMMENT = (f"MuJoCo head_camera_left {IMAGE_WIDTH}x{IMAGE_HEIGHT} RGB, near={CAMERA_NEAR_M:g}m, "
                       f"far={CAMERA_FAR_M:g}m, camera-aligned headlight, H.264 CRF {VIDEO_CRF}")
+HOURGLASS_TRAINING_PROMPT = "Pick up the hourglass from the workbench, then put it in the bottom drawer."
+HOURGLASS_EVAL_PROMPT = "Pick up the hourglass from the workbench, put it in the bottom drawer, then close the drawer."
+
+
+def evaluation_profile(name, profile):
+    """Correct the released WB2 instruction without rewriting training annotations."""
+    if (SOURCE_TASKS.get(name, name) == "sonic_0_task22"
+            and profile["prompt"] == HOURGLASS_TRAINING_PROMPT):
+        return dict(profile, training_prompt=profile["prompt"], prompt=HOURGLASS_EVAL_PROMPT)
+    return profile
 
 
 def set_camera_clipping(model):
@@ -40,7 +50,9 @@ def profiles(root=DEFAULT_EVAL_ROOT):
             if (profile["source_collection"], profile["source_task"]) != (source, f"task{number}"):
                 raise ValueError(f"{name}: profile and scoring source disagree")
         if annotations[name] != profile["prompt"]:
-            raise ValueError(f"{name}: prompt differs from the training profile")
+            raise ValueError(f"{name}: prompt differs from the task profile")
+        # Validate both files before adapting older downloads to the current instructions.
+        profile = evaluation_profile(name, profile)
         camera_file = root / profile["camera_file"]
         calibration = camera_file.read_bytes()
         result[name] = dict(profile, camera_file=str(camera_file), camera=json.loads(calibration),
@@ -63,7 +75,7 @@ def resolve_scenes(args, *, cap_timeout=False):
     name = resolve_task(args.task, training)
     profile = training[name]
     if args.language is not None and args.language != profile["prompt"]:
-        raise ValueError(f"{name} requires its annotated prompt")
+        raise ValueError(f"{name} requires its evaluation prompt: {profile['prompt']}")
     deadlines = load_task_timeouts(root, "sonic_1_1")
     if deadlines is None or name not in deadlines["seconds"]:
         raise ValueError(f"Missing eval_timeouts.json entry for {name}")
@@ -75,8 +87,8 @@ def resolve_scenes(args, *, cap_timeout=False):
     elif cap_timeout:
         args.timeout = min(args.timeout, deadline)
     args.training_profile = dict(profile, timeout_seconds=deadline)
-    args.prompt_source = "task_language_annotations.txt"
-    args.annotations_file = root / args.prompt_source
+    args.annotations_file = root / "task_language_annotations.txt"
+    args.prompt_source = "evaluation profile" if "training_prompt" in profile else args.annotations_file.name
     args.task = args.task_name = name
     args.language = profile["prompt"]
     directory = task_directory(root, name)

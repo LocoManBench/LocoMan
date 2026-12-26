@@ -23,7 +23,7 @@ def plan(argv=None, *, variant="sonic_1_1"):
     if args.external_server:
         parser.error("Parallel mode manages its own per-GPU servers")
     if any(v is not None for v in (args.task, args.scene, args.language)):
-        parser.error("Batch mode uses --tasks and the exact per-task training prompts")
+        parser.error("Batch mode uses --tasks and the fixed evaluation prompts")
     try:
         available = profiles(args.eval_root)
         names = available.keys() if args.tasks == ["all"] else [resolve_task(t, available) for t in args.tasks]

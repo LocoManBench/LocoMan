@@ -25,7 +25,7 @@ from .paths import PACKAGE, ROOT
 from .policy import ObservationBuilder, RemotePolicy, StandingPolicy
 from .server import ManagedServer
 from .scoring import checker_for, progress_summary
-from .task_goals import LONG_HORIZON_REVISION
+from .task_goals import LONG_HORIZON_REVISION, PLACEMENT_REVISION
 from .relaxed_goals import CRITERIA_VERSION
 from eval.sync_eval_mujoco.dataset import configure_training_camera, resolve_scenes, profiles
 from eval.sync_eval_mujoco import gs_bindings
@@ -273,7 +273,8 @@ def main(argv=None):
     criteria_version = CRITERIA_VERSION
     signature = dict(checkpoint=str(args.checkpoint) if args.checkpoint is not None else None, inference_hz=args.inference_hz, initial_pose=args.initial_pose,
                      settle_seconds=args.settle_seconds, physics_dt=args.physics_dt, success_hold=args.success_hold,
-                     criteria_version=criteria_version, long_horizon_scoring=LONG_HORIZON_REVISION, smoke_test=args.smoke_test,
+                     criteria_version=criteria_version, long_horizon_scoring=LONG_HORIZON_REVISION,
+                     placement_scoring=PLACEMENT_REVISION, smoke_test=args.smoke_test,
                      position_tolerance=args.position_tolerance,
                      max_object_speed=args.max_object_speed,
                      seed=args.seed, tasks=tasks, source_sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources})

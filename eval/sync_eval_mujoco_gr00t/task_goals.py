@@ -2,8 +2,9 @@
 
 Long-horizon tasks credit observed subtasks in instruction order. Other
 SONIC 1.1 tasks latch success on the first matching semantic state, except
-PERSISTENT_SUCCESS tasks, whose placement goal must hold through the deadline.
+PERSISTENT_SUCCESS tasks, which are scored over the final placement window.
 """
+from collections import deque
 from copy import deepcopy
 import numpy as np
 import mujoco
@@ -36,13 +37,12 @@ SUPPORTED = (set(CATALOG_TASKS) | PICKUP_STAND | CROSSING |
              PEDALS | CYLINDERS | WATERING | DRAWERS | {12, 51, 52, 97, 98, 99})
 LONG_HORIZON = {task_source(name)[1] for name in TASKS_BY_CATEGORY["Long-Horizon-Execution"]}
 LONG_HORIZON_REVISION = "ordered_prompt_subtasks_v1"
-# Once a placement goal is first reached, it must remain true until the
-# deadline; touching the object with the robot does not invalidate it.
+# Both policy runners score one frame per 50 Hz control tick. A placement
+# may be adjusted at any time, including after an earlier qualifying window.
 PERSISTENT_SUCCESS = {14, 15, 16, 18, 31, 39, 40, 55, 60, 67, 89}
-# Task16 and its peers must still be on their target at the deadline. Task16
-# allows the can to be touched or briefly lifted and put back without
-# latching a permanent failure; other persistent tasks fail on leaving.
-PERSISTENT_FINAL_STATE_TASKS = {16}
+PLACEMENT_REVISION = "placement_window_10_of_15_v1"
+PLACEMENT_WINDOW_FRAMES = 15
+PLACEMENT_REQUIRED_FRAMES = 10
 
 
 class Stand:
@@ -190,45 +190,49 @@ class SoncTaskChecker(TaskChecker):
         self.stage_hold = StableCondition(0.)
         self.pelvis = model.body("pelvis").id
         self.persistent_success = self.TASK in PERSISTENT_SUCCESS
+        self._placement_hits = deque(maxlen=PLACEMENT_WINDOW_FRAMES)
         self.first_success_elapsed = None
         self._success_result = None
-        self._failure_result = None
+
+    def _placement_success(self, matched, elapsed):
+        """Score the current tick as a potential deadline, without latching the outcome."""
+        tick = round(float(elapsed) * 50)
+        hits = self._placement_hits
+        # Count distinct action ticks in (t - 0.30 s, t]. Reset observations
+        # and repeated evaluations of the same state cannot add votes.
+        while hits and hits[0] <= tick - PLACEMENT_WINDOW_FRAMES:
+            hits.popleft()
+        if hits and hits[-1] == tick:
+            hits.pop()
+        if matched and tick > 0:
+            hits.append(tick)
+        return matched and len(hits) >= PLACEMENT_REQUIRED_FRAMES
 
     def evaluate(self, data, elapsed):
-        if self._failure_result is not None:
-            return deepcopy(self._failure_result)
         if self._success_result is not None:
             return deepcopy(self._success_result)
         outcomes = [predicate.evaluate(data, elapsed) for predicate in self.final]
         matched = bool(all(ok for ok, _ in outcomes))
-        if self.persistent_success:
-            if matched and self.first_success_elapsed is None:
-                self.first_success_elapsed = float(elapsed)
-            left = self.first_success_elapsed is not None and not matched
-            final_state_only = self.TASK in PERSISTENT_FINAL_STATE_TASKS
-            failure = left and not final_state_only
-            result = dict(success=bool(matched), failure=failure,
-                          reason=("left_target_after_success" if left else f"{self.task_name}_complete"),
-                          conditions={str(i): dict(valid=ok, **details)
-                                      for i, (ok, details) in enumerate(outcomes)},
-                          completed_stages=0, required_stages=0, stage_history=[], current_stage={},
-                          required_hold_seconds=0., stable_seconds=0., require_sequence=False,
-                          success_latched=False, success_frame_seconds=self.first_success_elapsed,
-                          require_persistence=True,
-                          robot_collapsed=bool(data.xpos[self.pelvis, 2] < .18 or data.xmat[self.pelvis, 8] < .25),
-                          criteria_version=CRITERIA_VERSION)
-            if failure:
-                self._failure_result = deepcopy(result)
-            return result
-        result = dict(success=matched, failure=False, reason=f"{self.task_name}_complete",
+        success = self._placement_success(matched, elapsed) if self.persistent_success else matched
+        if success and self.first_success_elapsed is None:
+            self.first_success_elapsed = float(elapsed)
+        result = dict(success=success, failure=False, reason=f"{self.task_name}_complete",
                       conditions={str(i): dict(valid=ok, **details)
                                   for i, (ok, details) in enumerate(outcomes)},
                       completed_stages=0, required_stages=0, stage_history=[], current_stage={},
                       required_hold_seconds=0., stable_seconds=0., require_sequence=False,
-                      success_latched=matched, success_frame_seconds=float(elapsed) if matched else None,
+                      success_latched=success and not self.persistent_success,
+                      success_frame_seconds=self.first_success_elapsed,
                       robot_collapsed=bool(data.xpos[self.pelvis, 2] < .18 or data.xmat[self.pelvis, 8] < .25),
                       criteria_version=CRITERIA_VERSION)
-        if matched:
+        if self.persistent_success:
+            result.update(require_persistence=True, criteria_version=PLACEMENT_REVISION,
+                          on_target=matched, placement_matches=len(self._placement_hits),
+                          placement_window_frames=PLACEMENT_WINDOW_FRAMES,
+                          placement_required_frames=PLACEMENT_REQUIRED_FRAMES)
+            if not success:
+                result["reason"] = "placement_unstable" if matched else "outside_target"
+        elif success:
             self._success_result = deepcopy(result)
         return result
 

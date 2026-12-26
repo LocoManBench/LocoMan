@@ -39,7 +39,7 @@ def argument_parser(variant="sonic_1_1"):
     parser.set_defaults(variant=variant)
     parser.add_argument("--eval-root", type=Path, default=defaults["eval_root"])
     parser.add_argument("--language", "--prompt", dest="language",
-                        help="Optional override; by default read task_language_annotations.txt")
+                        help="Exact evaluation instruction of the selected task")
     parser.add_argument("--task", default="Upper-Body-Manipulation/task3", help="Category-qualified task, e.g. Bimanual-Coordination/task1")
     parser.add_argument("--scene", type=Path, help="One generated scene directory/XML, relative to the selected task")
     parser.add_argument("--start-index", type=int, default=1, help="1-based position in numeric scene order (1 = scene_00)")

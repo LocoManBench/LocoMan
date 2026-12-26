@@ -9,7 +9,9 @@ import sys
 import numpy as np
 import pytest
 
-from eval.sync_eval_mujoco.dataset import task_directory
+from eval.sync_eval_mujoco.dataset import (
+    HOURGLASS_EVAL_PROMPT, HOURGLASS_TRAINING_PROMPT, evaluation_profile, profiles, task_directory,
+)
 from eval.sync_eval_mujoco.gpus import visible_gpus
 from eval.sync_eval_mujoco.paths import DEFAULT_EVAL_ROOT, ROOT
 from eval.sync_eval_mujoco.task_ids import normalize_task, resolve_task, task_index
@@ -18,6 +20,8 @@ from eval.sync_eval_mujoco_gr00t.parallel_eval import plan as groot_plan
 from eval.sync_eval_mujoco_gr00t.policy import ObservationBuilder as GrootObservation
 from eval.sync_eval_mujoco_gr00t.run import parse_args as groot_args_for_run
 from eval.sync_eval_mujoco_wbwam.batch import plan as wbwam_plan
+from eval.sync_eval_mujoco_wbwam.checkpoint import text_cache_path
+from eval.sync_eval_mujoco_wbwam.paths import TEXT_CACHE
 from eval.sync_eval_mujoco_wbwam.policy import ObservationBuilder
 from eval.sync_eval_mujoco_wbwam.run import parse_args as wbwam_args_for_run
 from eval.sync_eval_mujoco_wbwam.protocol import wire_observation, validate_action
@@ -72,25 +76,59 @@ def test_dataset_stance_and_warmup_defaults(single, batch):
     assert legacy.initial_pose == "xml" and legacy.settle_seconds == 0.
 
 
-@pytest.mark.parametrize("single", [groot_args_for_run, wbwam_args_for_run], ids=["gr00t", "wbwam"])
-@pytest.mark.parametrize("baseline,limit", [(22, 44), (40, 80)])
-def test_per_attempt_timeout_and_debug_override(single, baseline, limit, tmp_path, monkeypatch):
-    monkeypatch.delenv("LOCOMAN_GS_ROOT", raising=False)
+def write_hourglass_dataset(tmp_path, baseline, prompt):
     task = "Whole-Body-Coordination/task2"
     scene = tmp_path / task / "scene_00"
     scene.mkdir(parents=True)
     (scene / "scene_43dof.xml").touch()
-    profile = dict(prompt="test", camera_file="camera.json", source_collection="sonic_0", source_task="task22")
+    profile = dict(prompt=prompt, camera_file="camera.json", source_collection="sonic_0", source_task="task22")
     (tmp_path / "task_profiles.json").write_text(json.dumps({task: profile}))
-    (tmp_path / "task_language_annotations.txt").write_text(f"{task}: test\n")
+    (tmp_path / "task_language_annotations.txt").write_text(f"{task}: {prompt}\n")
     (tmp_path / "camera.json").write_text("{}")
     config = dict(format_version=1, unit="simulation_seconds", sonic_1_1={task: baseline})
     (tmp_path / "eval_timeouts.json").write_text(json.dumps(config))
+    return task
+
+
+@pytest.mark.parametrize("single", [groot_args_for_run, wbwam_args_for_run], ids=["gr00t", "wbwam"])
+@pytest.mark.parametrize("baseline,limit", [(22, 44), (40, 80)])
+def test_per_attempt_timeout_and_debug_override(single, baseline, limit, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCOMAN_GS_ROOT", raising=False)
+    task = write_hourglass_dataset(tmp_path, baseline, "test")
 
     options = ["--smoke-test", "--eval-root", str(tmp_path), "--task", task]
     args = single(options)
+    assert args.language == "test"
     assert args.timeout == args.training_profile["timeout_seconds"] == limit
     assert single([*options, "--timeout", "0.4"]).timeout == .4
+
+
+def test_hourglass_eval_instruction_for_both_policies(tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCOMAN_GS_ROOT", raising=False)
+    original = "Pick up the hourglass from the workbench, then put it in the bottom drawer."
+    task = write_hourglass_dataset(tmp_path, 22, original)
+    profile = profiles(tmp_path)[task]
+    assert profile["training_prompt"] == original == HOURGLASS_TRAINING_PROMPT
+    assert profile["prompt"] == HOURGLASS_EVAL_PROMPT
+    assert profile["prompt"].endswith("then close the drawer.")
+    assert evaluation_profile(task, profile) == profile
+    assert evaluation_profile("task22", {"prompt": original})["prompt"] == original
+    assert (tmp_path / "task_language_annotations.txt").read_text() == f"{task}: {original}\n"
+    options = ["--eval-root", str(tmp_path), "--num-scenes", "1"]
+    for single in (groot_args_for_run, wbwam_args_for_run):
+        args = single([*options, "--smoke-test", "--task", task])
+        assert args.language == args.training_profile["prompt"] == HOURGLASS_EVAL_PROMPT
+    plan = [*options, "--dry-run", "--tasks", task]
+    assert groot_plan(plan)[1][0]["profile"]["prompt"] == HOURGLASS_EVAL_PROMPT
+    assert wbwam_plan(plan)[1][0][0].language == HOURGLASS_EVAL_PROMPT
+    assert text_cache_path(TEXT_CACHE, HOURGLASS_EVAL_PROMPT).is_file()
+
+
+def test_hourglass_correction_still_checks_source_annotations(tmp_path):
+    task = write_hourglass_dataset(tmp_path, 22, HOURGLASS_TRAINING_PROMPT)
+    (tmp_path / "task_language_annotations.txt").write_text(f"{task}: {HOURGLASS_EVAL_PROMPT}\n")
+    with pytest.raises(ValueError, match="prompt differs"):
+        profiles(tmp_path)
 
 
 def test_dataset_stance_preserves_layout_and_warms_up_under_sonic():
@@ -266,7 +304,9 @@ def test_lerobot_catalog_matches_evaluation_tasks_and_local_recordings():
     profiles = json.loads((DEFAULT_EVAL_ROOT / "task_profiles.json").read_text())
     catalog = json.loads((meta / "source_tasks.json").read_text())
     cameras = json.loads((meta / "cameras.json").read_text())
-    assert catalog["annotations"] == {key: spec["prompt"] for key, spec in profiles.items()}
+    assert catalog["annotations"] == {
+        key: spec.get("training_prompt", spec["prompt"]) for key, spec in profiles.items()
+    }
     assert cameras["camera_config_by_task"].keys() == profiles.keys()
     episodes = [json.loads(line) for line in (meta / "episodes.jsonl").read_text().splitlines()]
     recordings = set()

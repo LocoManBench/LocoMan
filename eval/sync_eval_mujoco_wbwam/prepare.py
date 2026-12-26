@@ -1,4 +1,4 @@
-"""Validate exact checkpoint and bind each worker to the selected training prompts."""
+"""Validate the checkpoint and bind each worker to the selected evaluation prompts."""
 import argparse
 import json
 from eval.sync_eval_mujoco.paths import checkpoint_path

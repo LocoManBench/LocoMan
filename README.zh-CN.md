@@ -367,9 +367,22 @@ bash eval/run.sh --mujoco gr00t --tasks Upper-Body-Manipulation/task3 --num-scen
 
 批量评测会在对应评测器的 `results/all/<权重名>_<时间戳>/` 下持续更新 `report.md`、`summary.csv` 和 `summary.json`。长程任务单场得分等于按顺序完成的子任务数除以子任务总数。每个子任务等权，已获得的分数保留，全部完成计为完整成功。每场的 `result.json` 记录子任务名称及完成时刻。
 
+以下 11 个任务允许在时限内重新抓取和调整物体。**截止帧必须在位，且最后 0.3 秒的 15 个控制帧中至少有 10 帧在位**。这 10 帧可以不连续，包含截止帧。每帧沿用原有的位置判定，不额外要求松手、静止或持续接触。
+
+- `Bimanual-Coordination` 的 task3、task5、task6
+- `Postural-Adaptation` 的 task1、task2、task3、task5、task6
+- `Upper-Body-Manipulation` 的 task4、task6
+- `Whole-Body-Coordination` 的 task6
+
+`result.json` 中的 `criteria.on_target` 和 `criteria.placement_matches` 分别记录截止帧是否在位和最后 15 帧的命中数。旧版提前终止的轨迹如缺少截止帧，离线重评分会标为 `incomplete` 并排除在成功率统计之外，需重新运行策略才能补齐结果。
+
 两种模式的批量评测命令都可以加 `--dry-run` 查看实际时限。以全身协调任务 `Whole-Body-Coordination/task2` 为例，[发布版配置](https://huggingface.co/datasets/Zhutengjie/LocoMan/blob/377fa5782ca769faf53ee9c7a753e225395c9df7/data/eval_tasks_six_categories/eval_timeouts.json)中的基准值为 22 秒，每次尝试限时 **44 秒**。[数据集构建脚本](eval/sync_eval_mujoco/build_six_categories.py)设置的基准值为 40 秒，对应时限为 **80 秒**。
 
-该任务中，沙漏进入最下层抽屉得 0.5 分。沙漏仍在抽屉内，且抽屉距完全闭合位置不超过 10 厘米（含 10 厘米）时，得 1 分。评分器只依据沙漏和抽屉的位置判定，Agent 不得直接读取这些位置真值。
+`Whole-Body-Coordination/task2` 要求拿起工作台上的沙漏，放入底层抽屉，然后关上抽屉。两套评测器都会为旧版数据自动补上关抽屉的要求，训练标注保持不变。WB-WAM 使用 Git LFS 提供的配套文本嵌入。评测时模型收到的指令如下。
+
+> Pick up the hourglass from the workbench, put it in the bottom drawer, then close the drawer.
+
+沙漏进入最下层抽屉得 0.5 分。沙漏仍在抽屉内，且抽屉距完全闭合位置不超过 10 厘米（含 10 厘米）时，得 1 分。评分器只依据沙漏和抽屉的位置判定，Agent 不得直接读取这些位置真值。
 
 将包含 `model.mjb` 和 `trajectory.npz` 的单场轨迹目录传给以下脚本，即可用评测环境导出第一视角、第三视角和双视角并排视频。
 

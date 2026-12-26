@@ -17,7 +17,7 @@ from .paths import PACKAGE, ROOT
 from .relaxed_goals import CRITERIA_VERSION
 from .render_all import catalogue, write_json
 from .scoring import checker_for, progress_summary
-from .task_goals import LONG_HORIZON_REVISION
+from .task_goals import LONG_HORIZON_REVISION, PLACEMENT_REVISION
 
 
 def digest(path):
@@ -42,8 +42,12 @@ def rescore_episode(source, result_file, position_tolerance=None):
         control_dt = float(trajectory['control_dt'])
     status, reason, checked = 'fail', 'timeout', 0
     criteria = None
-    # Persistent tasks must be evaluated through the whole saved trajectory.
-    for index in np.flatnonzero(times >= -1e-8):
+    # Use the original trial's deadline, including the final control tick.
+    deadline = original.get('timeout_seconds') if persistent else None
+    eligible = times >= -1e-8
+    if deadline is not None:
+        eligible &= times <= deadline + 1e-7
+    for index in np.flatnonzero(eligible):
         elapsed = round(float(times[index]) / control_dt) * control_dt
         mujoco.mj_setState(model, data, states[index], spec)
         mujoco.mj_forward(model, data)
@@ -58,12 +62,19 @@ def rescore_episode(source, result_file, position_tolerance=None):
             status, reason = 'success', criteria['reason']
             break
     assert criteria is not None
-    if persistent and not criteria.get('failure') and criteria['success']:
+    # Old checkers could abort on the first lift. Missing policy actions
+    # cannot be reconstructed by rescoring the last available frame.
+    incomplete = persistent and (elapsed + 1e-7 < deadline if deadline is not None
+                                 else original.get('reason') == 'left_target_after_success')
+    if incomplete:
+        status, reason = 'incomplete', 'missing_placement_deadline'
+    elif persistent and not criteria.get('failure') and criteria['success']:
         status, reason = 'success', criteria['reason']
     return dict(task=original['task'], scene=original['scene_id'], language=original['language'],
-                original_status=original['status'], status=status, valid_trial=True, reason=reason,
-                score=criteria['normalized_score'], initial_goal_satisfied=criteria['initial_goal_satisfied'],
-                sim_seconds=elapsed, original_sim_seconds=original['sim_seconds'], criteria=criteria,
+                original_status=original['status'], status=status, valid_trial=not incomplete, reason=reason,
+                score=None if incomplete else criteria['normalized_score'],
+                initial_goal_satisfied=criteria['initial_goal_satisfied'],
+                sim_seconds=elapsed, original_sim_seconds=original['sim_seconds'], criteria={} if incomplete else criteria,
                 source_result=str(result_file), source_result_sha256=digest(result_file),
                 source_model_sha256=digest(model_file), source_trajectory_sha256=digest(trajectory_file),
                 source_episode=str(directory), checked_states=checked)
@@ -113,23 +124,25 @@ def main(argv=None):
         assert digest(path) == expected, f'Scoring source changed during replay: {path}'
     summaries = []
     for task in sorted(selected, key=task_sort_key):
-        records = [r for r in rows if r['task'] == task]
+        task_rows = [r for r in rows if r['task'] == task]
+        records = [r for r in task_rows if r['valid_trial']]
         successes = sum(r['status'] == 'success' for r in records)
         progress = progress_summary(records)
         progress["mean_step_count"] = progress["mean_score"]
         progress["mean_score"] = progress["mean_completion"]
         summaries.append(dict(task=task, trials=len(records), successes=successes,
-                              failures=len(records)-successes, success_rate=successes/len(records),
+                              failures=len(records)-successes, incomplete=len(task_rows)-len(records),
+                              success_rate=successes/len(records) if records else None,
                               original_successes=sum(r['original_status'] == 'success' for r in records),
                               **progress))
     report = dict(method='offline rescoring of saved integration states; no policy inference or physics stepping',
                   new_policy_trials=False, criteria_version=CRITERIA_VERSION, long_horizon_scoring=LONG_HORIZON_REVISION,
-                  source_run=str(source), checkpoint=signature['checkpoint'],
+                  placement_scoring=PLACEMENT_REVISION, source_run=str(source), checkpoint=signature['checkpoint'],
                   checked_at=datetime.now().astimezone().isoformat(), mujoco_version=mujoco.__version__,
                   source_sha256=source_hashes, source_signature_sha256=digest(source/'signature.json'),
                   hold_seconds=0., position_tolerance=signature.get("position_tolerance"),
                   previous_successes_lost=[f"{r['task']}/{r['scene']}" for r in rows
-                                          if r['original_status']=='success' and r['status']!='success'],
+                                          if r['original_status']=='success' and r['status']=='fail'],
                   task_summaries=summaries, episodes=rows)
     write_json(output/'rescoring.json', report)
     with (output/'task_summary.csv').open('w', newline='', encoding='utf-8-sig') as stream:
@@ -147,6 +160,8 @@ def main(argv=None):
     videos.mkdir()
     video_rows = []
     for row in rows:
+        if not row['valid_trial']:
+            continue
         directory = Path(row['source_episode'])
         links = {field: os.path.relpath(directory/name, videos) for field, name in
                  [('mp4', 'side_by_side.mp4'), ('webm', 'side_by_side.webm'),
@@ -161,7 +176,7 @@ def main(argv=None):
     catalogue(videos, video_rows, dict(planned=len(rows)))
     page = (videos/'index.html').read_text()
     page = page.replace('<h1>GR00T + SONIC 1.1 评测视频</h1>',
-                        '<h1>单帧语义判定后的轨迹重评分</h1><p>结果使用新判定；视频复用原轨迹，'
+                        '<h1>已保存轨迹的重评分</h1><p>结果使用新判定，视频复用原轨迹，'
                         '表中时长为原视频时长。未重新运行策略，重评分判定时刻见 episode_scores.csv。</p>')
     (videos/'index.html').write_text(page)
     write_json(output/'progress.json', dict(completed=len(rows), planned=len(files), finished=True,

@@ -2,7 +2,8 @@
 from copy import deepcopy
 import numpy as np
 from eval.sync_eval_mujoco_gr00t.task_goals import (
-    LONG_HORIZON, LONG_HORIZON_REVISION, PickupStand, checker_for as sonic11_checker,
+    LONG_HORIZON, LONG_HORIZON_REVISION, PERSISTENT_SUCCESS, PLACEMENT_REVISION,
+    PickupStand, checker_for as sonic11_checker,
 )
 from eval.sync_eval_mujoco_gr00t.relaxed_goals import RelaxedLift
 from eval.sync_eval_mujoco.task_ids import task_source
@@ -17,6 +18,8 @@ def scoring_revision(task):
     source, number = task_source(task)
     if source == "sonic_1_1" and number in LONG_HORIZON:
         return LONG_HORIZON_REVISION
+    if source == "sonic_1_1" and number in PERSISTENT_SUCCESS:
+        return PLACEMENT_REVISION
     return sonic0_revision(number) if source == "sonic_0" else REVISION
 
 
@@ -26,7 +29,7 @@ def observed_checker(base):
         def evaluate(self, data, elapsed):
             result = super().evaluate(data, elapsed)
             if not hasattr(self, "initial_goal_satisfied"):
-                self.initial_goal_satisfied = bool(result["success"])
+                self.initial_goal_satisfied = bool(result.get("on_target", result["success"]))
                 self.initial_progress_score = float(result["score"])
             result["initial_goal_satisfied"] = self.initial_goal_satisfied
             result["initial_progress_score"] = self.initial_progress_score
@@ -72,6 +75,7 @@ def checker_for(variant, task):
                               scoring_revision=LONG_HORIZON_REVISION)
                 return result
         return SubtaskProgress
+    revision = scoring_revision(task)
     task = number if source == "sonic_1_1" else task
 
     class WithProgress(base):
@@ -111,6 +115,10 @@ def checker_for(variant, task):
                 for index, group in enumerate(self.milestones):
                     if self.milestone_times[index] is not None:
                         continue
+                    # Only the windowed checker can award the last placement
+                    # milestone. A single geometric match is too early.
+                    if result.get("require_persistence") and index == len(self.milestones) - 1:
+                        break
                     if all(p.evaluate(data, elapsed)[0] for p in group):
                         self.milestone_times[index] = float(elapsed)
                     break
@@ -122,7 +130,7 @@ def checker_for(variant, task):
                           completed=i < completed, elapsed=t if i < completed else None)
                      for i, t in enumerate(self.milestone_times)]
             result.update(score=completed / total, completed_atomic_steps=completed,
-                          total_atomic_steps=total, atomic_steps=steps, scoring_revision=REVISION,
+                          total_atomic_steps=total, atomic_steps=steps, scoring_revision=revision,
                           progress_definition="persistent ordered milestones; final semantic success remains authoritative")
             return deepcopy(result)
 

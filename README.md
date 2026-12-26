@@ -369,9 +369,20 @@ The calibrated stance ships with the evaluator. To regenerate it, run `eval/.ven
 
 Batch runs update `report.md`, `summary.csv` and `summary.json` in the evaluator's `results/all/<checkpoint>_<timestamp>/` directory. Each long-horizon trial scores the fraction of subtasks observed in instruction order. Every subtask has equal weight, earned credit persists, and completing every subtask counts as a full success. Each scene's `result.json` records subtask names and completion times.
 
+The following 11 tasks allow re-grasping and repositioning throughout the trial. **The object must be on target at the deadline and in at least 10 of the final 15 control frames (0.3 seconds).** The 10 frames include the deadline and need not be consecutive. Each frame uses the existing geometric criteria without additional release, speed or sustained contact requirements.
+
+- `Bimanual-Coordination` tasks 3, 5 and 6
+- `Postural-Adaptation` tasks 1, 2, 3, 5 and 6
+- `Upper-Body-Manipulation` tasks 4 and 6
+- `Whole-Body-Coordination` task 6
+
+In `result.json`, `criteria.on_target` records the final position check and `criteria.placement_matches` counts the matching frames. Offline rescoring marks older recordings that ended before the deadline as `incomplete` and excludes them from the success rate. Rerun the policy for those trials to obtain a result.
+
 Add `--dry-run` to either batch command to check the effective time limits. For `Whole-Body-Coordination/task2`, the [released configuration](https://huggingface.co/datasets/Zhutengjie/LocoMan/blob/377fa5782ca769faf53ee9c7a753e225395c9df7/data/eval_tasks_six_categories/eval_timeouts.json) sets a 22-second baseline, giving **44 seconds** per attempt. The dataset [build script](eval/sync_eval_mujoco/build_six_categories.py) sets a 40-second baseline, giving **80 seconds**.
 
-In this task, placing the hourglass in the bottom drawer earns 0.5. When the drawer is within 10 cm of fully closed (inclusive) with the hourglass still inside, the score reaches 1.0. The scorer uses only the positions of the hourglass and drawer. Agents may not read these ground-truth positions.
+The evaluation instruction for `Whole-Body-Coordination/task2` is “Pick up the hourglass from the workbench, put it in the bottom drawer, then close the drawer.” Both evaluators apply this correction automatically to older downloads. The training annotations stay unchanged. WB-WAM uses the matching text embedding supplied through Git LFS.
+
+Placing the hourglass in the bottom drawer earns 0.5. When the drawer is within 10 cm of fully closed (inclusive) with the hourglass still inside, the score reaches 1.0. The scorer uses only the positions of the hourglass and drawer. Agents may not read these ground-truth positions.
 
 Pass the saved episode directory containing `model.mjb` and `trajectory.npz` to export first-person, third-person and side-by-side videos using the evaluation environment.
 

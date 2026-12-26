@@ -11,7 +11,7 @@ from eval.sync_eval_mujoco.paths import DEFAULT_EVAL_ROOT
 from eval.sync_eval_mujoco.task_ids import normalize_task, task_source
 from eval.sync_eval_mujoco_gr00t.task_goals import (
     checker_for,
-    PERSISTENT_FINAL_STATE_TASKS,
+    PLACEMENT_REVISION,
     PERSISTENT_SUCCESS,
     SUPPORTED,
     PICKUP_STAND,
@@ -233,82 +233,91 @@ def test_every_manipulation_goal_can_be_completed_on_its_actual_asset(task):
                 next(iter(predicate.object.geoms)),
                 next(iter(checker.ctx.hands)),
             )
+    if task in PERSISTENT_SUCCESS:
+        for tick in range(9):
+            assert not checker.evaluate(data, elapsed + tick * .02)["success"]
+        elapsed += 9 * .02
     result = checker.evaluate(data, elapsed)
     assert result["success"], result
     assert result["success_frame_seconds"] == elapsed
 
 
-def test_task18_requires_box_to_remain_on_lower_shelf():
-    model = load_model(18)
-    data = mujoco.MjData(model)
-    mujoco.mj_forward(model, data)
-    checker = checker_for(18)(model)
-    assert not checker.evaluate(data, 0.0)["success"]
-    q = free_q(model, model.body("pelvis").id)
-    data.qpos[q : q + 2] = [-5.0, -5.0]
-    mujoco.mj_forward(model, data)
-    satisfy(model, data, checker.final[0], 3.0)
-    assert checker.evaluate(data, 3.0)["success"]
-    # Touching the box with the robot does not invalidate a placement.
-    inject(model, data, next(iter(checker.final[0].object.geoms)), next(iter(checker.ctx.hands)))
-    assert checker.evaluate(data, 4.0)["success"]
-    # Leaving the shelf after the first success revokes it permanently.
-    relocate(model, data, checker.final[0].object, np.array([2.0, 0.0, 0.0]))
-    result = checker.evaluate(data, 5.0)
-    assert not result["success"] and result["failure"]
-    assert result["reason"] == "left_target_after_success"
-    assert not checker.evaluate(data, 6.0)["success"]
-
-
 @pytest.mark.parametrize("task", sorted(PERSISTENT_SUCCESS))
-def test_persistent_placement_tasks_revoke_success_when_object_leaves(task):
-    model = load_model(task)
-    data = mujoco.MjData(model)
-    mujoco.mj_forward(model, data)
-    checker = checker_for(task)(model)
-    assert checker.persistent_success
-    assert not checker.evaluate(data, 0.0)["success"]
-    q = free_q(model, model.body("pelvis").id)
-    data.qpos[q : q + 2] = [-5.0, -5.0]
-    mujoco.mj_forward(model, data)
-    satisfy(model, data, checker.final[0], 1.0)
-    first = checker.evaluate(data, 1.0)
-    assert first["success"] and not first["failure"]
-    relocate(model, data, checker.final[0].object, np.array([0.0, 0.0, 5.0]))
-    lost = checker.evaluate(data, 2.0)
-    assert not lost["success"]
-    if task in PERSISTENT_FINAL_STATE_TASKS:
-        assert not lost["failure"]
-        assert lost["reason"] == "left_target_after_success"
-    else:
-        assert lost["failure"]
-        assert lost["reason"] == "left_target_after_success"
+def test_placement_can_leave_and_recover_for_both_policies(task):
+    from eval.sync_eval_mujoco_gr00t.scoring import checker_for as groot_checker, validate_progress
+    from eval.sync_eval_mujoco_wbwam.progress import checker_for as wbwam_checker, scoring_revision
+
+    model, data, checker = scene(task)
+    gr = groot_checker(task)(model)
+    wb = wbwam_checker("sonic_1_1", task)(model)
+    assert gr.persistent_success and wb.persistent_success
+    assert scoring_revision(task) == PLACEMENT_REVISION
+
+    def check(tick, success, hits):
+        elapsed = tick * .02
+        g, w = gr.evaluate(data, elapsed), wb.evaluate(data, elapsed)
+        assert validate_progress(g) == w["completed_atomic_steps"]
+        assert g["normalized_score"] == w["score"]
+        assert (w["score"] == 1.) is success
+        for result in (g, w):
+            assert result["success"] is success and not result["failure"]
+            assert not result["success_latched"]
+            assert result["placement_matches"] == hits
+            assert result["scoring_revision"] == PLACEMENT_REVISION
+        return g
+
+    check(0, False, 0)
+    placement = checker.final[0]
+    satisfy(model, data, placement)
+    for tick in range(1, 10):
+        check(tick, False, tick)
+    first = check(10, True, 10)
+    assert first["step_results"][-1]["elapsed"] == first["success_frame_seconds"] == .2
+
+    # The last frame is mandatory, even with ten matches still in the window.
+    relocate(model, data, placement.object, [0., 0., 5.])
+    assert not check(11, False, 10)["on_target"]
+    relocate(model, data, placement.object, [0., 0., -5.])
+    check(12, True, 11)
+
+    # After a long adjustment, old matches have expired and a new window can qualify.
+    relocate(model, data, placement.object, [0., 0., 5.])
+    check(13, False, 11)
+    check(500, False, 0)
+    relocate(model, data, placement.object, [0., 0., -5.])
+    for tick in range(1, 11):
+        check(500 + tick, tick == 10, tick)
 
 
-def test_task16_allows_touching_above_shelf_and_requires_on_shelf_at_end():
-    model = load_model(16)
-    data = mujoco.MjData(model)
-    mujoco.mj_forward(model, data)
-    checker = checker_for(16)(model)
-    q = free_q(model, model.body("pelvis").id)
-    data.qpos[q : q + 2] = [-5.0, -5.0]
-    mujoco.mj_forward(model, data)
-    satisfy(model, data, checker.final[0], 1.0)
-    assert checker.evaluate(data, 1.0)["success"]
+@pytest.mark.parametrize("task", [15, 16, 18, 40, 60])
+def test_placement_window_counts_distinct_ticks_and_tolerates_adjustments(task):
+    model, data, checker = scene(task)
+    placement = checker.final[0]
+    satisfy(model, data, placement)
+    q = free_q(model, placement.object.body)
+    z = data.qpos[q + 2]
 
-    shape = checker.final[0].object
-    q = free_q(model, shape.body)
-    data.qpos[q + 2] += 0.031
-    mujoco.mj_forward(model, data)
-    lifted = checker.evaluate(data, 2.0)
-    assert not lifted["success"] and not lifted["failure"]
-    assert lifted["reason"] == "left_target_after_success"
+    def check(tick, lifted):
+        data.qpos[q + 2] = z + (.031 if lifted else 0.)
+        mujoco.mj_forward(model, data)
+        inject(model, data, next(iter(placement.object.geoms)), next(iter(checker.ctx.hands)))
+        result = checker.evaluate(data, tick * .02)
+        assert result["on_target"] is (not lifted)
+        assert not result["failure"]
+        return result
 
-    # A long lift is not latched as a failure; putting the can back restores success.
-    assert not checker.evaluate(data, 10.0)["failure"]
-    data.qpos[q + 2] -= 0.031
-    mujoco.mj_forward(model, data)
-    assert checker.evaluate(data, 11.0)["success"]
+    # Neither the initial pose nor a duplicate query adds an extra frame.
+    assert check(0, False)["placement_matches"] == 0
+    for _ in range(12):
+        assert check(1, False)["placement_matches"] == 1
+    # Five non-consecutive misses are allowed, even when the robot is touching the object.
+    for tick in range(2, 16):
+        result = check(tick, tick in (2, 4, 6, 8, 10))
+        assert result["success"] is (tick == 15)
+    assert result["placement_matches"] == 10
+    assert check(16, True)["placement_matches"] == 9  # Tick 1 is now outside the window.
+    assert check(17, False)["success"]
+    assert not check(50, False)["success"]  # A lone match at the deadline is insufficient.
 
 
 @pytest.mark.parametrize(("task", "total"), [(13, 2), (38, 3), (44, 2), (70, 2), (71, 3), (75, 2)])

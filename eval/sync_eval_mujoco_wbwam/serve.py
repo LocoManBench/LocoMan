@@ -39,7 +39,7 @@ def main(argv=None):
     prompts = json.loads(args.prompts_json.read_text())
     if (args.warmup < 0 or args.seed < 0 or args.num_steps < 1 or not isinstance(prompts, list)
             or not prompts or not all(isinstance(p, str) and p.strip() for p in prompts)):
-        parser.error("Invalid seed, warmup, denoising steps or training prompts")
+        parser.error("Invalid seed, warmup, denoising steps or evaluation prompts")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", force=True)
     sys.path.insert(0, str(WBWAM))
     import torch

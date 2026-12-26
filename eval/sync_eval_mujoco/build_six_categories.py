@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 import mujoco
 import numpy as np
 
+from .dataset import evaluation_profile
 from .paths import DEFAULT_EVAL_ROOT, ROOT
 from .task_ids import TASKS_BY_CATEGORY, task_source
 from eval.sync_eval_mujoco_gr00t.assets import inspect_xml
@@ -191,7 +192,7 @@ def build(source, export, target, base_dataset):
             shutil.copyfile(camera, dst / "camera.json")
             spec.update(task_dir=str(task_dir), camera_file=str(task_dir / "camera.json"), category=category,
                         source_collection=variant, source_task=key)
-            profiles[name] = spec
+            profiles[name] = evaluation_profile(name, spec)
             categories[category][task_dir.name] = item
     if set(categories) != set(CATEGORY_NAMES.values()) or any(len(g) != 6 for g in categories.values()):
         raise ValueError("Expected six distinct tasks in each of the six categories")
